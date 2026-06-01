@@ -1,432 +1,286 @@
-# StyleHub
+# ⚡ StyleHub
 
-StyleHub is a full-stack multi-role streetwear ecommerce platform built on Next.js App Router. It supports customer shopping, seller onboarding and operations, and admin controls for merchandising, fulfillment, moderation, promotions, notifications, and store configuration.
+[![Next.js](https://img.shields.io/badge/Next.js-14.2-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Persistance-green?style=for-the-badge&logo=mongodb)](https://www.mongodb.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS%20v4-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
+[![Vercel](https://img.shields.io/badge/Vercel-Deployment-black?style=for-the-badge&logo=vercel)](https://vercel.com/)
 
-## What The Project Includes
+StyleHub is a high-performance, dark-themed, production-grade **streetwear e-commerce platform** built on the **Next.js 14 App Router**. 
 
-- Customer storefront with product discovery, search, wishlist, cart, checkout, orders, profile, reviews, and notifications
-- Seller onboarding flow with admin approval and seller dashboard access
-- Admin operations for products, orders, users, reviews, sellers, coupons, notifications, analytics, and store settings
-- Coupon targeting, loyalty shipping rules, moderation workflows, audit logs, homepage campaign controls, verified purchase reviews, and payment integrations
+It is designed with a premium, motion-heavy streetwear aesthetic (featuring deep charcoal surfaces, sleek glassmorphic overlays, and neon yellow accents) and implements a robust, multi-role merchant architecture supporting customers, independent sellers, and platform administrators.
 
-## Core Roles
+🔗 **Live URL:** [https://sttylehub.vercel.app/](https://sttylehub.vercel.app/)
 
-- `user`: browse, buy, review, wishlist, manage profile and addresses
-- `seller`: manage seller dashboard and catalog after approval
-- `admin`: operate all back-office flows
+---
 
-## Tech Stack
+## 📖 Table of Contents
 
-- Next.js 14 App Router
-- React 18 + TypeScript
-- NextAuth for auth/session
-- MongoDB + Mongoose
-- Zustand for client state
-- Zod for request validation
-- Tailwind CSS + inline premium theme styling
-- Cloudinary for media
-- Razorpay and Stripe for payments
-- Nodemailer for transactional email
+- [🏛️ System Architecture](#️-system-architecture)
+- [👥 Core Roles & Features](#-core-roles--features)
+  - [🛍️ Customer Storefront](#️-customer-storefront)
+  - [🏪 Seller Operations](#-seller-operations)
+  - [🛡️ Admin Dashboard](#️-admin-dashboard)
+- [🛠️ Tech Stack](#️-tech-stack)
+- [📦 Database Models Schema](#-database-models-schema)
+- [🔄 Core Business & Technical Flows](#-core-business--technical-flows)
+- [⚙️ Local Setup Guide](#️-local-setup-guide)
+- [🔑 Environment Variables](#-environment-variables)
+- [🤖 Automated Workflows & Testing](#-automated-workflows--testing)
+- [🚀 Deployment Notes](#-deployment-notes)
 
-## Local Setup
+---
 
-1. Install dependencies
+## 🏛️ System Architecture
 
+StyleHub enforces a strict layer separation. Page routes orchestration is handled in `src/app`, page-level layout components in `src/components/screens`, and domain logic is encapsulated within decoupled **Services** under `src/lib/services`.
+
+```mermaid
+graph TD
+    classDef client fill:#1f1f1f,stroke:#F5F500,stroke-width:2px,color:#fff;
+    classDef server fill:#2d2d2d,stroke:#3b82f6,stroke-width:2px,color:#fff;
+    classDef db fill:#1e3f20,stroke:#10b981,stroke-width:2px,color:#fff;
+    classDef ext fill:#3f1e1e,stroke:#ef4444,stroke-width:2px,color:#fff;
+    
+    subgraph Client ["Client Layer (React / Tailwind CSS / Framer Motion / Zustand)"]
+        SF[Storefront UX]:::client
+        SD[Seller Dashboard]:::client
+        AD[Admin Dashboard]:::client
+    end
+    
+    subgraph App ["Next.js Router & Service Layer"]
+        R[API Routes & Server Actions]:::server
+        H[Auth & Rate-Limit Middleware]:::server
+        SS[Seller Service]:::server
+        CS[Coupon Service]:::server
+        OS[Order Service]:::server
+        NS[Notification Service]:::server
+        RS[Review Service]:::server
+    end
+    
+    subgraph Storage ["Data Persistence"]
+        DB[(MongoDB Mongoose)]:::db
+        RD[(Upstash Redis Cache/Rate Limit)]:::db
+    end
+    
+    subgraph Integrations ["Third-Party Integrations"]
+        AUTH[NextAuth / Google Auth]:::ext
+        PAY[Stripe & Razorpay APIs]:::ext
+        CLD[Cloudinary CDN]:::ext
+        MAIL[Nodemailer SMTP]:::ext
+    end
+    
+    SF & SD & AD --> R
+    R --> H
+    H --> SS & CS & OS & NS & RS
+    SS & CS & OS & NS & RS --> DB
+    SS & CS & OS & NS & RS --> RD
+    
+    OS --> PAY
+    SS & OS --> MAIL
+    R --> AUTH
+    SF & SD & AD --> CLD
+```
+
+---
+
+## 👥 Core Roles & Features
+
+### 🛍️ Customer Storefront
+*   **Dynamic Catalog & Discovery:** Multi-column mega-menu on desktop; responsive accordion drawer on mobile. Explicit `2 / 3 / 4` storefront grids with customizable filters.
+*   **Robust Variant Selector:** Dynamic price and stock resolution based on real-time size and color variant availability.
+*   **Cart & Wishlist Engine:** Fully client-persisted via Zustand, operating with precise variant-level SKU, stock check, and price snapshots.
+*   **Checkout & Payments:** Flexible checkouts supporting Stripe (Cards), Razorpay (India local), and Cash on Delivery (COD). Shipping fees are dynamically adjusted based on loyalty rules.
+*   **Reviews & Moderation:** Verified purchase tagging, review ratings aggregate calculations, and text-based reviews.
+*   **Personalization:** Address books, orders tracking timelines, wishlist saves, and in-app system notifications.
+
+### 🏪 Seller Operations
+*   **Vendor Onboarding Portal:** Dedicated `/sell-on-stylehub` acquisition landing page, detailed registration form, and automatic admin notification trigger.
+*   **Dashboard & Analytics:** Comprehensive analytics reporting on sales, order velocity, and metrics.
+*   **Catalog Management:** Add and modify product listings, configure size/color matrix, upload media to Cloudinary, and manage stock quantities.
+*   **Payout Controls:** Submit payout requests for completed earnings; monitor transaction history and commission deductions.
+
+### 🛡️ Admin Dashboard
+*   **Merchandising Operations:** Moderation controls for all seller products, active status toggling, and categories configuration.
+*   **Order Fulfillment Console:** Centralized tracking of global order status, dispatch actions, cancellation handling, and logistics tracking updates.
+*   **User & Seller Auditing:** View/manage roles, approve/reject pending vendor profiles, and monitor platform payout requests.
+*   **Marketing & Promotions System:** Create target-audience coupons, configure store-wide shipping configurations, loyalty rules, and platform commission rates.
+*   **System Integrity & Settings:** Full audit logging visible in settings dashboard, homepage editor (custom Hero assets, promotional grids, and featured categories config).
+
+---
+
+## 🛠️ Tech Stack
+
+*   **Core:** Next.js `14.2.x` (App Router), React `18`, TypeScript `5`
+*   **Styling & UI:** Tailwind CSS `v4`, React Hot Toast
+*   **Animations:** Framer Motion, GSAP, Lottie React, React CountUp, Swiper
+*   **Database:** MongoDB via Mongoose
+*   **Performance & Security:** `@upstash/redis` & `@upstash/ratelimit` (caching, OTP lockout, API rate limits)
+*   **Authentication:** `next-auth` (Credentials + Google OAuth provider support)
+*   **Payments:** Stripe SDK, Razorpay SDK
+*   **Media Hosting:** Cloudinary (CDN storage & uploads optimization)
+*   **Email Utility:** Nodemailer SMTP
+*   **Forms & Validation:** React Hook Form, Zod schemas
+*   **State Management:** Zustand (Stores for cart, wishlists)
+
+---
+
+## 📦 Database Models Schema
+
+All database models reside in [`src/lib/models`](file:///d:/New%20folder/codex/stylehub/src/lib/models):
+
+| Model | Core Responsibility & Features |
+| :--- | :--- |
+| **`User`** | Access credentials, roles assignment (`user`, `seller`, `admin`), address book, and profiles info. |
+| **`Product`** | Catalog details. Integrates size/color combinations, variant-level prices, inventory levels, SKUs, and sales logs. |
+| **`Category`** | Navigation groupings (Men, Women, Unisex) with associated meta imagery. |
+| **`Order`** | Unique purchase snapshots, tracking, order history, address details, and payment metrics. |
+| **`Review`** | Customer feedback with verified tags and admin approval toggle. |
+| **`Seller`** | Vendor application records, store configurations, earnings ledger, and bank details. |
+| **`Coupon`** | Eligibility parameters, audience limits, categories, cap restrictions, and usage metrics. |
+| **`StoreConfig`** | Base shipping values, loyalty exceptions, platform commission rates, and checkout configurations. |
+| **`Notification`** | Event-triggered operational notifications (approvals, messages, alerts). |
+| **`PayoutRequest`** | Seller payout lifecycle status (Pending, Transferred, Rejected) and receipts. |
+| **`DailyStat`** / **`SellerDailyStat`** | Aggregated data arrays to populate charts and admin analytics widgets. |
+
+---
+
+## 🔄 Core Business & Technical Flows
+
+### 📈 Variant Pricing & Stock Deduction
+To prevent database race conditions and Mongoose `VersionError` failures during simultaneous purchases:
+1. Product variants operate as the final source of truth for pricing and stock.
+2. The model derives product-level `price` and `discountPrice` dynamically from the lowest active variant values.
+3. Inventory changes during checkout are grouped by product ID, updating and saving a single product document instance instead of making separate Mongoose queries.
+
+### 💳 Shipping & Loyalty Logic
+Dynamic shipping fees are determined during cart checkout by querying `/api/store-config/shipping`. The backend checks the global `StoreConfig` for base fees and free-shipping thresholds, and dynamically recalculates based on user loyalty status (e.g., number of delivered orders).
+
+### 🏷️ Coupon Validation rules
+The coupon validator validates coupon codes against strict rules:
+*   Checks expiration and total usage limits.
+*   Enforces customer eligibility (audience parameters) and limits usage per-user.
+*   Validates category-level restrictions and minimum order requirements.
+
+### 🛡️ Redis caching & OTP System
+To ensure system performance and reliability, the Redis abstraction (via Upstash Redis) operates with a fallback:
+*   **OTP Verification:** signup/reset codes are stored in Redis with a 5-minute TTL, enforcing a 60-second resend cooldown and 10-minute lockout after 5 failed verification attempts.
+*   **Caching:** Read-heavy API endpoints (`/api/products/featured`, `/api/categories`, etc.) are cached.
+*   **Fail-Safe:** If Redis is down, the system gracefully falls back to database queries and in-memory caches without disrupting checkout flows.
+
+---
+
+## ⚙️ Local Setup Guide
+
+Follow these steps to configure StyleHub in a local development environment:
+
+### 1. Install Dependencies
+Ensure Node.js is installed. Run the following command in the project root:
 ```bash
 npm install
 ```
 
-2. Copy the environment template
-
+### 2. Configure Environment variables
+Copy the environment variables template to create your local config file:
 ```bash
 copy .env.example .env.local
 ```
+Open `.env.local` and populate it with your local credentials. See the [Environment Variables](#-environment-variables) section below for detailed instructions.
 
-3. Fill in all required environment values in `.env.local`
-
-4. Start development
-
-```bash
-npm run dev
-```
-
-5. Seed sample data if needed
-
+### 3. Seed Mock Catalog Data
+Populate your MongoDB instance with realistic seed data (including variant-priced catalog models, categories, user profiles, and test products):
 ```bash
 npm run seed
 ```
-
-Seed behavior:
-- recreates catalog categories and products against the current variant-pricing schema
-- preserves the configured admin account and recreates the official seller profile
-- generates active variants with real per-variant `price`, `compareAtPrice`, `stock`, `sku`, and safe image fallback
-- keeps product-level `price` / `discountPrice` compatible as listing-facing values derived from the seeded variants
-- guarantees every seeded category has at least 2 products
-
-## Environment Variables
-
-See [`.env.example`](D:\New folder\codex\stylehub\.env.example) for the exact template.
-
-Required groups:
-
-- Database
-  - `MONGODB_URI`
-- Auth
-  - `NEXTAUTH_URL`
-  - `NEXTAUTH_SECRET`
-  - `GOOGLE_CLIENT_ID`
-  - `GOOGLE_CLIENT_SECRET`
-  - `NEXT_PUBLIC_GOOGLE_ENABLED`
-- Email
-  - `EMAIL_HOST`
-  - `EMAIL_PORT`
-  - `EMAIL_USER`
-  - `EMAIL_PASS`
-  - `ADMIN_EMAIL`
-- Media
-  - `CLOUDINARY_CLOUD_NAME`
-  - `CLOUDINARY_API_KEY`
-  - `CLOUDINARY_API_SECRET`
-- Payments
-  - `RAZORPAY_KEY_ID`
-  - `RAZORPAY_KEY_SECRET`
-  - `STRIPE_SECRET_KEY`
-  - `STRIPE_WEBHOOK_SECRET`
-- Redis / Upstash
-  - `UPSTASH_REDIS_REST_URL`
-  - `UPSTASH_REDIS_REST_TOKEN`
-
-## Main Scripts
-
-- `npm run dev`: local development
-- `npm run build`: production build
-- `npm run start`: run built app
-- `npm run typecheck`: TypeScript validation without depending on generated `.next/types`
-- `npm run lint`: ESLint
-- `npm run test`: high-value service workflow tests
-- `npm run seed`: seed sample data into MongoDB
-- `npm run clean:next`: remove stale Next output manually
-
-## Architecture Overview
-
-### App Layer
-
-- `src/app`: routes, API handlers, layout, pages
-- `src/components/screens`: page-level screen orchestration
-- `src/components/ui`: reusable UI building blocks
-- `src/components/admin`: admin layout/widgets
-- `src/components/storefront`: shared storefront types, helpers, chrome, and product card building blocks
-
-### Domain Layer
-
-- `src/lib/models`: mongoose schemas
-- `src/lib/services`
-  - `seller.service.ts`
-  - `coupon.service.ts`
-  - `order.service.ts`
-  - `notification.service.ts`
-- `src/lib`: auth, DB, redis/cache/rate-limit helpers, validators, route helpers, shipping rules, size rules
-
-### State
-
-- `src/stores/cart-store.ts`
-- `src/stores/wishlist-store.ts`
-
-## Important Business Flows
-
-### Customer Purchase Flow
-
-1. Browse products
-2. Select a purchasable variant
-3. Add exact variant to cart with price snapshot
-3. Apply coupon if eligible
-4. Checkout with saved or new address
-5. Shipping fee resolved from store config and loyalty rules
-6. Server revalidates product + variant + price + stock
-7. Create order with variant snapshot
-8. Pay through COD, Razorpay, or Stripe
-9. Track order from profile/orders
-
-### Seller Onboarding Flow
-
-1. User visits `/sell-on-stylehub`
-2. Opens vendor apply modal
-3. Submits seller application
-4. Admin receives notification
-5. Admin reviews in `/admin/sellers`
-6. Approve or reject
-7. Approval updates user role to `seller`
-8. Seller accesses `/seller/dashboard`
-
-### Review Moderation Flow
-
-1. Customer submits review
-2. Admin reviews in `/admin/reviews`
-3. Verified purchases are marked automatically from delivered orders
-4. Approved reviews update product rating aggregates
-
-### Homepage Campaign Flow
-
-1. Admin updates homepage content from `/admin/settings`
-2. Store config persists hero copy, CTA links, campaign media, promo content, and homepage product picks
-3. Storefront homepage consumes the managed content with safe fallback defaults
-
-### Mobile Navigation Flow
-
-1. Desktop keeps the existing multi-column category dropdown
-2. Mobile uses a dedicated full-screen drawer instead of the desktop mega-menu layout
-3. Categories open in grouped accordions for men, women, and unisex
-4. Mobile uses a fixed bottom navigation bar for the most frequent actions
-5. The drawer is now the deeper navigation layer and the footer is reduced to session actions / non-primary utilities
-
-### Audit Log Flow
-
-1. Key admin actions write structured audit events
-2. Audit events capture actor, action, target entity, target id, summary, and metadata
-3. Recent activity is visible in `/admin/settings`
-
-### Coupon Flow
-
-1. Admin creates coupon with audience and category constraints
-2. Customer sees available coupons in cart/checkout
-3. Validation checks expiry, usage, audience, per-user limit, and order requirements
-4. Discount is applied to order creation
-
-### Variant Pricing Flow
-
-StyleHub now treats product variants as the source of truth for purchasable data.
-
-- `product.price` / `product.discountPrice` remain listing-facing “starting from” values derived from active variants
-- each variant can carry its own:
-  - `price`
-  - `compareAtPrice`
-  - `stock`
-  - `sku`
-  - `image`
-  - `isActive`
-- cart lines store:
-  - `productId`
-  - `variantId`
-  - selected size/color
-  - price snapshot
-  - compare-at snapshot
-  - SKU snapshot
-- checkout validation resolves the exact variant first by `variantId`, then falls back to size/color for legacy compatibility
-- order items persist the variant snapshot used at purchase time, so analytics and order history use historical purchase values, not current catalog prices
-
-### Seeded Catalog Compatibility
-
-- the seed script creates variant-priced products, not legacy flat-price variants
-- SKU generation is deterministic per product/color/size combination
-- seeded variant prices use controlled size/color adjustments so catalog pricing stays realistic
-- product detail, cart, checkout, and order validation all operate correctly against the seeded catalog because each seeded variant is active, stocked, and price-aware
-
-### Legacy Product Compatibility
-
-- existing products without fully priced variants continue to work
-- product-level prices are used as fallback when a legacy variant has no explicit compare-at value
-- the product model derives listing prices from active variants when they exist
-- older carts/orders that only know size/color are still validated through a fallback variant lookup path
-
-### Shipping Rules Flow
-
-1. Admin configures base fee, free-shipping threshold, COD rules, and loyalty shipping rules
-2. Checkout fetches computed shipping from `/api/store-config/shipping`
-3. Order creation uses the same calculation on the server
-
-## API Design Notes
-
-Routes are being normalized around this pattern:
-
-1. authenticate/authorize
-2. validate input
-3. call service layer
-4. return stable JSON response
-
-High-value service-backed flows already moved out of route handlers:
-
-- seller application lifecycle
-- coupon validation and discovery
-- order creation orchestration
-- notification creation/read updates
-
-## Redis Behavior
-
-Redis is optional. When `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are present, StyleHub uses Upstash Redis for:
-
-- OTP state and cooldown control
-- failed attempt counting and temporary OTP lockouts
-- rate limiting on auth, coupon, and review endpoints
-- selective caching on safe read-heavy routes
-
-### OTP Defaults
-
-- signup/email verification OTP expiry: 5 minutes
-- password reset OTP expiry: 5 minutes
-- resend cooldown: 60 seconds
-- max failed verification attempts: 5
-- temporary lockout: 10 minutes
-
-### Cached Routes
-
-- `/api/homepage-content`
-- `/api/products/featured`
-- `/api/products/new-arrivals`
-- `/api/categories`
-- `/api/admin/dashboard`
-- `/api/admin/analytics`
-
-### Rate-Limited Routes
-
-- `/api/auth/register`
-- `/api/auth/login`
-- `/api/auth/resend-otp`
-- `/api/auth/verify-otp`
-- `/api/auth/forgot-password`
-- `/api/auth/reset-password`
-- `/api/coupons/available`
-- `/api/coupons/validate`
-- `/api/reviews`
-
-### Fallback Behavior
-
-- if Redis is not configured, the app falls back to direct DB reads for cached routes
-- OTP and rate limiting fall back to in-memory behavior where practical
-- business-critical paths such as checkout, payment verification, stock mutation, and final order creation do not depend on Redis as source of truth
-
-## Next.js Build Stability
-
-StyleHub now runs a lightweight preflight before `npm run dev` and `npm run build`.
-
-- `scripts/ensure-next-output.mjs` validates `.next` manifests and server chunk references
-- if the current `.next` output is internally inconsistent, it removes only the stale `.next` directory and lets Next regenerate it cleanly
-- this is specifically intended to recover from chunk-manifest drift such as missing `/_next/static/...` files or missing server chunk references after interrupted refactors/builds
-
-### Why this exists
-
-The app uses the Next App Router and a large number of dynamic route/module boundaries. During heavy refactors, stale `.next` output can leave:
-
-- dev chunk manifests pointing at files that no longer exist
-- server runtime files referencing removed chunk ids
-- auth/vendor chunk references that no longer match the current source graph
-
-The preflight avoids carrying that broken state into the next `dev` or `build` run.
-
-### Recovery Workflow
-
-If you still see missing `/_next/static/...` assets or missing server chunk errors locally:
-
-1. stop the dev server
-2. run `npm run clean:next`
-3. restart with `npm run dev`
-
-The normal `dev` and `build` scripts already do targeted `.next` validation, so manual cleanup should only be needed if a local process is interrupted mid-compile.
-
-## Mobile UX Notes
-
-- mobile bottom nav is the primary high-frequency navigation layer
-- the mobile drawer remains for categories, deeper links, and logout/session actions
-- normal browse pages use an explicit responsive `2 / 3 / 4` product grid
-- first hard app entry shows a short branded splash once per session
-- tapping the active mobile bottom-nav tab scrolls to top instead of re-navigating
-- homepage product modules use editorial rails/patterns instead of reusing the standard browse grid
-
-## Testing
-
-Current automated coverage focuses on stable, high-value service workflows instead of brittle UI snapshots:
-
-- vendor apply -> admin approve -> seller role promotion
-- coupon eligibility and discount validation
-- checkout -> order creation totals
-- admin review approval -> product rating aggregation
-
-Run:
-
+> [!NOTE]
+> The seeding script preserves configured admin profiles and generates active variants with deterministic SKUs, price calculations, and stock levels.
+
+### 4. Run Development Server
+Start the Next.js local server:
 ```bash
-npm run test
+npm run dev
+```
+> [!TIP]
+> The app executes a lightweight preflight compilation validator (`ensure-next-output.mjs`) to verify Next.js cache health and rebuild stale chunk files automatically before spawning.
+
+### 5. Build and Preview for Production
+Verify production stability and build behavior locally:
+```bash
+npm run build
+npm run start
 ```
 
-The workflow runner uses mocked model boundaries so the tests stay fast and deterministic.
+---
 
-## Main Routes
+## 🔑 Environment Variables
 
-### Storefront
+The application relies on several environment configuration variables. A sample setup is outlined in [`.env.example`](file:///d:/New%20folder/codex/stylehub/.env.example):
 
-- `/`
-- `/products`
-- `/products/[slug]`
-- `/search`
-- `/cart`
-- `/checkout`
-- `/orders`
-- `/orders/[id]`
-- `/wishlist`
-- `/profile`
-- `/sell-on-stylehub`
+| Variable Group | Name | Description / Requirement |
+| :--- | :--- | :--- |
+| **Database** | `MONGODB_URI` | MongoDB Connection URI. |
+| **Authentication** | `NEXTAUTH_URL` | Base URL of the deployment (e.g., `http://localhost:3000`). |
+| | `NEXTAUTH_SECRET` | NextAuth cryptographic secret for token signing. |
+| | `GOOGLE_CLIENT_ID` | Client ID for Google OAuth authentication. |
+| | `GOOGLE_CLIENT_SECRET` | Client Secret for Google OAuth. |
+| | `NEXT_PUBLIC_GOOGLE_ENABLED`| Enable/disable Google login buttons (`true`/`false`). |
+| **Media (Cloudinary)** | `CLOUDINARY_CLOUD_NAME`| Cloud Name credential from Cloudinary. |
+| | `CLOUDINARY_API_KEY` | API Key for media uploads. |
+| | `CLOUDINARY_API_SECRET` | API Secret. |
+| **Payments** | `RAZORPAY_KEY_ID` | Razorpay API Key ID. |
+| | `RAZORPAY_KEY_SECRET` | Razorpay API Key Secret. |
+| | `STRIPE_SECRET_KEY` | Stripe API Secret Key. |
+| | `STRIPE_WEBHOOK_SECRET` | Webhook signature verification key. |
+| **Transactional Email** | `EMAIL_HOST` | SMTP server host address (e.g., Gmail SMTP). |
+| | `EMAIL_PORT` | SMTP port (typically `587` or `465`). |
+| | `EMAIL_USER` | Email account username. |
+| | `EMAIL_PASS` | SMTP password/app password. |
+| | `ADMIN_EMAIL` | Admin email address for receiving support notifications. |
+| **Redis / Security** | `UPSTASH_REDIS_REST_URL`| Rest API URL of Upstash Redis database. |
+| | `UPSTASH_REDIS_REST_TOKEN`| Rest Token. |
 
-### Auth
+---
 
-- `/login`
-- `/register`
-- `/verify-email`
-- `/forgot-password`
+## 🤖 Automated Workflows & Testing
 
-### Seller
+StyleHub contains a focused integration workflow runner that validates key service layers with mock model boundaries to ensure correctness without relying on brittle UI DOM tests.
 
-- `/seller/dashboard`
+### Scripts
+*   **Run Integration Tests:**
+    ```bash
+    npm run test
+    ```
+    This validates:
+    *   Vendor Application -> Admin Approval -> Role Promotion lifecycle.
+    *   Coupon validation rules and calculation logic.
+    *   Checkout price calculation -> Order creation totals.
+    *   Review approval logic and aggregate rating updates.
+*   **Static Type Check:**
+    ```bash
+    npm run typecheck
+    ```
+*   **ESLint verification:**
+    ```bash
+    npm run lint
+    ```
+*   **Clear Next.js Cache:**
+    ```bash
+    npm run clean:next
+    ```
 
-### Admin
+---
 
-- `/admin/dashboard`
-- `/admin/products`
-- `/admin/orders`
-- `/admin/reviews`
-- `/admin/users`
-- `/admin/sellers`
-- `/admin/coupons`
-- `/admin/settings`
+## 🚀 Deployment Notes
 
-## Integrations
+When deploying StyleHub to environments like **Vercel**:
 
-### MongoDB
-
-- Primary persistence for users, products, orders, sellers, coupons, reviews, notifications, and store config
-
-### NextAuth
-
-- Session auth for user, seller, and admin role-aware access
-
-### Upstash Redis
-
-- Optional but recommended for OTP reliability, selective caching, and route rate limiting
-- App remains functional without it
-
-### Cloudinary
-
-- Product and avatar uploads
-
-### Razorpay / Stripe
-
-- Razorpay order creation and verification for India-first payments
-- Stripe payment intent/webhook support for alternate card flows
-
-### Nodemailer
-
-- OTP, approval/rejection, and order communication
-
-## Deployment Notes
-
-- Ensure production values for `NEXTAUTH_URL` and callback origins
-- Stripe webhooks require the correct deployed endpoint and `STRIPE_WEBHOOK_SECRET`
-- Razorpay keys must match the target environment
-- Cloudinary credentials must allow uploads/deletes used by admin/media APIs
-- Email provider must allow SMTP from the deployment environment
-- Upstash Redis credentials are optional but recommended for production resilience on OTP, cache, and rate limiting
-
-## Refactor Notes
-
-The current refactor moved the codebase from monolithic screen files toward a more maintainable structure while preserving routes and UI behavior. See [docs/refactor-summary.md](D:\New folder\codex\stylehub\docs\refactor-summary.md) for the structural changes and remaining technical debt.
-
-For the current module map and service-layer responsibilities, see [docs/architecture.md](D:\New folder\codex\stylehub\docs\architecture.md).
-#   s t t y l e h u b  
- 
+1.  **Vercel Routing & Build:** 
+    Ensure Vercel is configured to build using `npm run build`. The preflight build script handles manifest checks automatically.
+2.  **Auth Callbacks:**
+    Make sure your `NEXTAUTH_URL` is set to your production domain, and your Google OAuth console includes the production hostname in allowed JavaScript origins and redirect URIs (`/api/auth/callback/google`).
+3.  **Payment Webhooks Configuration:**
+    Configure Stripe webhooks in the Stripe Dashboard to forward events to `https://your-domain.com/api/payment/stripe-webhook`. Set the generated `STRIPE_WEBHOOK_SECRET` env variable in production.
+4.  **Cloudinary Assets:**
+    Ensure Cloudinary settings allow signed/unsigned uploads as configured in admin and seller dashboards.
+5.  **Upstash Redis Setup:**
+    Wire up `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` to enable production-grade rate limiting, OTP brute-force protection, and caching performance.
