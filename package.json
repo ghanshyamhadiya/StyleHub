@@ -2,6 +2,7 @@
   "name": "stylehub",
   "version": "0.1.0",
   "private": true,
+  "author": "Ghanshyam Hadiya <hadiyaghanshyam13@gmail.com>",
   "scripts": {
     "dev": "node scripts/ensure-next-output.mjs && next dev",
     "build": "node scripts/ensure-next-output.mjs && next build",

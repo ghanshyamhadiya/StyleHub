@@ -284,3 +284,12 @@ When deploying StyleHub to environments like **Vercel**:
     Ensure Cloudinary settings allow signed/unsigned uploads as configured in admin and seller dashboards.
 5.  **Upstash Redis Setup:**
     Wire up `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` to enable production-grade rate limiting, OTP brute-force protection, and caching performance.
+
+---
+
+## 👤 Author
+
+* **Ghanshyam Hadiya**
+  * Email: [hadiyaghanshyam13@gmail.com](mailto:hadiyaghanshyam13@gmail.com)
+  * LinkedIn: [Ghanshyam Hadiya](https://www.linkedin.com/in/ghanshyam-hadiya-13971b2bb/)
+  * GitHub: [@ghanshyamhadiya](https://github.com/ghanshyamhadiya)
