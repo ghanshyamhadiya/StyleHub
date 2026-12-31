@@ -1,0 +1,716 @@
+html:has(.drop) {
+  scroll-behavior: smooth;
+}
+body:has(.drop dialog[open]) {
+  overflow: hidden;
+}
+.drop {
+  --paper: #f8f5ef;
+  --pad: 3.4vw;
+  background: var(--paper);
+  color: #10100e;
+  font:
+    600 clamp(14px, 1.25vw, 24px) / 1.3 Arial,
+    sans-serif;
+  overflow: clip;
+}
+.drop * {
+  box-sizing: border-box;
+}
+.drop :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.drop button,
+.drop a {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: none;
+}
+.drop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.drop svg {
+  width: 1.3em;
+  height: 1.3em;
+  display: inline;
+  vertical-align: middle;
+  stroke-width: 1.7;
+}
+.drop :is(h1, h2, .logo, .split button > span:not(.dropRow span)) {
+  font-family: "Arial Black", Arial, sans-serif;
+  letter-spacing: -0.068em;
+  font-weight: 1000;
+  line-height: 0.9;
+  text-transform: uppercase;
+  -webkit-text-stroke: 0.025em;
+}
+.drop h2 {
+  font-size: 4.8vw;
+}
+.drop .logo {
+  font-size: clamp(21px, 2.5vw, 60px);
+}
+.drop :is(header, nav, .tools, footer, .panelTitle),
+.drop .arrivals > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.drop nav,
+.drop .tools {
+  gap: 2.4vw;
+  text-transform: uppercase;
+  font-size: max(13px, 1vw);
+}
+.drop nav a:hover,
+.drop footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.drop header {
+  position: relative;
+  padding: 2.1vw var(--pad);
+}
+.drop .tools {
+  gap: 1.5vw;
+  font-size: max(16px, 1.4vw);
+}
+.drop .mobileMenu {
+  display: none;
+}
+.drop .campaign {
+  height: 65vw;
+  position: relative;
+  overflow: hidden;
+  background: #decdb7;
+}
+.drop .heroPhoto,
+.drop .heroPhoto img {
+  position: absolute;
+  inset: 0;
+}
+.drop .heroPhoto {
+  transform: translateY(var(--scroll, 0));
+  animation: dropIn 0.8s ease-out;
+}
+.drop .heroPhoto img {
+  object-position: 50% top;
+}
+.drop .overlap {
+  clip-path: polygon(
+    54.2% 26%,
+    54.6% 23%,
+    56% 20%,
+    57% 17%,
+    59% 16%,
+    60% 14%,
+    63% 14%,
+    65% 12%,
+    68% 13%,
+    70% 17%,
+    72% 22%,
+    70.3% 26%,
+    70% 36%,
+    54% 36%
+  );
+}
+.drop h1 {
+  position: absolute;
+  top: 6vw;
+  width: 100%;
+  text-align: center;
+  font-size: 16.6vw;
+  color: #070706;
+  transform: scaleY(1.18);
+  transform-origin: top;
+  animation: dropIn 1s ease-out;
+}
+.drop .headline,
+.drop .counter,
+.drop .off > div,
+.drop .split > button > span {
+  position: absolute;
+  left: var(--pad);
+  bottom: 9vw;
+  animation: dropIn 0.7s ease-out;
+}
+.drop .headline h2,
+.drop .off h2 {
+  font-size: 8.45vw;
+  line-height: 0.82;
+  margin-bottom: 2vw;
+}
+.drop .counter {
+  bottom: 3.6vw;
+  display: flex;
+  gap: 1em;
+  align-items: center;
+}
+.drop .scene2,
+.drop .scene1 {
+  color: white;
+  background: #25231c;
+}
+.drop .scene1 img,
+.drop .scene2 img {
+  filter: brightness(0.72);
+  object-position: 65% center;
+}
+.drop .blackBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  background: #10100e;
+  color: white;
+  padding: 1em 1.65em;
+  font-size: max(12px, 1.1vw);
+  text-transform: uppercase;
+  transition: background 0.25s;
+}
+.drop .blackBtn:hover {
+  background: #505238;
+}
+.drop .blackBtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.drop .showcase {
+  display: grid;
+  grid-template-columns: 27% 46% 27%;
+  align-items: center;
+  padding: 4vw var(--pad) 2vw;
+}
+.drop .showcase h2 {
+  font-size: 4.2vw;
+  margin-top: 2vw;
+  transform: scaleX(0.88) scaleY(1.18);
+  transform-origin: left top;
+}
+.drop .stage {
+  position: relative;
+  perspective: 1000px;
+  touch-action: pan-y;
+  text-align: center;
+}
+.drop .stage:after {
+  content: "";
+  display: block;
+  width: 73%;
+  height: 1.6vw;
+  margin: 2vw auto;
+  background: radial-gradient(ellipse, #392e2266, transparent 70%);
+  filter: blur(4px);
+}
+.drop .tilt {
+  width: 91%;
+  aspect-ratio: 1;
+  transform: rotateY(var(--yaw, -6deg)) rotateX(var(--pitch, 2deg));
+  transition: transform 0.45s ease-out;
+  animation: dropTurn 0.6s ease-out;
+}
+.drop .garment {
+  object-fit: contain;
+  transition:
+    filter 0.45s,
+    transform 0.5s;
+}
+.drop .tilt img {
+  animation: dropFloat 4s ease-in-out infinite;
+}
+.drop [data-tone="Black"] {
+  filter: grayscale(1) brightness(0.52) contrast(1.04);
+}
+.drop [data-tone="Sand"] {
+  filter: grayscale(1) brightness(2.3) contrast(0.65) sepia(0.35);
+}
+.drop [data-tone="Stone"] {
+  filter: grayscale(1) brightness(1.6) contrast(0.65);
+}
+.drop .description {
+  padding-left: 3vw;
+}
+.drop h3 {
+  font-size: 3.3vw;
+  line-height: 0.97;
+  letter-spacing: -0.055em;
+  max-width: 8em;
+  font-weight: 900;
+}
+.drop .description p {
+  font-size: 2.2vw;
+  margin: 1.4vw 0;
+}
+.drop .tones {
+  display: flex;
+  align-items: center;
+  margin: 1em 0 2em;
+}
+.drop .tones button {
+  padding: 5px;
+  min-height: 34px;
+  display: grid;
+  place-items: center;
+}
+.drop .tones span {
+  display: block;
+  background: gray;
+  width: clamp(21px, 2.5vw, 48px);
+  aspect-ratio: 1;
+  border-radius: 100%;
+  transition: transform 0.25s;
+}
+.drop .tones button:hover span {
+  transform: scale(1.1);
+}
+.drop .tones [aria-pressed="true"] span {
+  outline: 1px solid;
+  outline-offset: 3px;
+}
+.drop .under {
+  display: inline-flex;
+  align-items: center;
+  border-bottom: 1px solid;
+  gap: 0.25em;
+}
+.drop .track {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4vw;
+}
+.drop .track button {
+  width: 16%;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+.drop .track button[aria-pressed]:after {
+  content: "";
+  height: 3px;
+  width: 100%;
+  background: #cdc7bd;
+  transition: background 0.3s;
+}
+.drop .track button[aria-pressed="true"]:after {
+  background: black;
+}
+.drop .split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.drop .split > button,
+.drop .split > div,
+.drop .off {
+  position: relative;
+  overflow: hidden;
+}
+.drop .split > button {
+  height: 39vw;
+  text-align: left;
+  color: white;
+}
+.drop .split > button img {
+  object-position: 50% 8%;
+  transition: transform 1s;
+}
+.drop .split > button:hover img,
+.drop .rack article > button:hover img {
+  transform: scale(1.05);
+}
+.drop .split > button > span {
+  font-size: 5vw;
+  bottom: 3vw;
+  text-shadow: 0 1px 20px #0004;
+}
+.drop .split > button svg {
+  width: 0.8em;
+  height: 0.8em;
+  vertical-align: baseline;
+}
+.drop .arrivals {
+  padding: 4vw var(--pad);
+}
+.drop .rack {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2vw;
+  margin-top: 3vw;
+  text-align: center;
+}
+.drop .rack article > button:first-child {
+  width: 100%;
+  aspect-ratio: 1;
+}
+.drop .rack .tones {
+  justify-content: center;
+  margin: 0.6vw auto;
+}
+.drop .rack .tones span {
+  width: max(15px, 1.35vw);
+}
+.drop .off {
+  height: 37vw;
+  color: white;
+}
+.drop .off > div {
+  bottom: 3vw;
+}
+.drop .off img {
+  object-position: 65% center;
+  filter: brightness(0.88);
+}
+.drop .look > div:first-child img,
+.drop .story > img {
+  position: absolute;
+  inset: 0;
+}
+.drop .look > div:first-child img {
+  object-position: 50% 12%;
+}
+.drop .look > div + div,
+.drop .story > div {
+  padding: 4vw;
+}
+.drop .look h2,
+.drop .story h2 {
+  font-size: 4.1vw;
+  margin-bottom: 2vw;
+}
+.drop .hotspot {
+  position: absolute;
+  left: 54%;
+  top: 45%;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(white 26%, #fff4 28%);
+  border: 1px solid #fff8;
+  transition: transform 0.3s;
+}
+.drop .hotspot:last-child {
+  left: 43%;
+  top: 85%;
+}
+.drop .hotspot:hover {
+  transform: scale(1.3);
+}
+.drop .dropRow {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  gap: 1.4em;
+  border-bottom: 1px solid #0003;
+  padding: 1em 0;
+}
+.drop .dropRow span {
+  flex: 1;
+}
+.drop .dropRow img {
+  width: 24%;
+  height: clamp(76px, 8vw, 165px);
+}
+.drop .look .blackBtn,
+.drop dialog .blackBtn {
+  width: 100%;
+  margin: 1.5em 0 0;
+}
+.drop .story {
+  background: #eae5da;
+  position: relative;
+}
+.drop .story > img {
+  width: 50%;
+  left: 50%;
+}
+.drop .story small {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  display: block;
+  margin-bottom: 2em;
+}
+.drop .story p,
+.drop dialog p {
+  font-weight: 400;
+  line-height: 1.55;
+  margin: 1.4em 0;
+}
+.drop details {
+  border-top: 1px solid #0003;
+  padding: 1em 0;
+}
+.drop summary {
+  cursor: pointer;
+  list-style: none;
+}
+.drop summary:after {
+  content: "+";
+  float: right;
+}
+.drop details[open] summary:after {
+  content: "−";
+}
+.drop footer {
+  background: #141411;
+  color: white;
+  padding: 4vw var(--pad);
+  font-size: max(13px, 1vw);
+}
+.drop dialog {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  background: var(--paper);
+  color: #111;
+  width: min(450px, 100%);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  padding: 30px;
+  font-size: 16px;
+}
+.drop dialog[open] {
+  animation: dropIn 0.3s;
+}
+.drop dialog::backdrop {
+  background: #110e0a70;
+  backdrop-filter: blur(4px);
+}
+.drop dialog h2 {
+  font-size: 32px;
+}
+.drop dialog > img {
+  height: 32vh;
+}
+.drop dialog nav {
+  display: grid;
+  gap: 24px;
+}
+.drop dialog input {
+  border: 1px solid;
+  padding: 12px;
+  width: 100%;
+  color: black;
+  background: white;
+}
+.drop dialog .under {
+  margin-top: 20px;
+}
+.drop .panelTitle {
+  margin-bottom: 24px;
+}
+.drop .sizes {
+  display: flex;
+  gap: 10px;
+}
+.drop .sizes button {
+  border: 1px solid;
+  padding: 12px;
+  flex: 1;
+}
+.drop .sizes [aria-pressed="true"] {
+  background: black;
+  color: white;
+}
+@keyframes dropRise {
+  from {
+    translate: 0 25px;
+    scale: 0.965;
+  }
+}
+@keyframes dropTurn {
+  from {
+    opacity: 0;
+    transform: rotateY(-40deg) translateZ(-120px);
+  }
+}
+@keyframes dropIn {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+@keyframes dropFloat {
+  50% {
+    transform: translateY(-2%) rotate(1deg);
+  }
+}
+@supports (animation-timeline: view()) {
+  .drop :is(.rack article, .story > div, .look > div + div, .off > div) {
+    animation: dropRise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
+}
+@media (max-width: 720px) {
+  .drop {
+    --pad: 5vw;
+  }
+  .drop header {
+    padding-block: 20px;
+  }
+  .drop .campaign header nav {
+    display: none !important;
+  }
+  .drop .tools {
+    gap: 14px;
+  }
+  .drop .mobileMenu {
+    display: block;
+  }
+  .drop .campaign {
+    height: 128vw;
+  }
+  .drop .heroPhoto img {
+    object-position: 59% top;
+  }
+  .drop .overlap {
+    clip-path: polygon(
+      51% 28%,
+      52% 24%,
+      55% 20%,
+      59% 17%,
+      62% 16%,
+      64% 14%,
+      69% 14%,
+      72% 12%,
+      78% 14%,
+      82% 17%,
+      86% 22%,
+      82% 26%,
+      82% 36%,
+      52% 36%
+    );
+  }
+  .drop h1 {
+    top: 17vw;
+    font-size: 16vw;
+    transform: none;
+  }
+  .drop .scene0 .heroPhoto {
+    top: 0;
+  }
+  .drop .scene0 img {
+    object-position: 57% top;
+  }
+  .drop .headline {
+    bottom: 17vw;
+  }
+  .drop .headline h2,
+  .drop .off h2 {
+    font-size: 12vw;
+    margin-bottom: 5vw;
+  }
+  .drop .headline,
+  .drop .counter {
+    color: white;
+    text-shadow: 0 2px 14px #0007;
+  }
+  .drop .scene0 .heroPhoto:after {
+    content: "";
+    position: absolute;
+    inset: 53% 0 0;
+    background: linear-gradient(transparent, #09050066);
+  }
+  .drop .counter {
+    bottom: 6vw;
+  }
+  .drop .showcase {
+    grid-template-columns: 1fr 1fr;
+    padding-block: 8vw 4vw;
+  }
+  .drop .stage {
+    grid-row: 1;
+    grid-column: 1/-1;
+    width: 80%;
+    margin: auto;
+  }
+  .drop .stage:after {
+    height: 4vw;
+  }
+  .drop .showcase h2 {
+    font-size: 7.3vw;
+  }
+  .drop h3 {
+    font-size: 5vw;
+  }
+  .drop .description p {
+    font-size: 4vw;
+  }
+  .drop .tones {
+    margin: 6px 0;
+  }
+  .drop .track {
+    grid-column: 1/-1;
+    margin-top: 4vw;
+  }
+  .drop .split > button {
+    height: 67vw;
+  }
+  .drop .split > button > span {
+    font-size: 7vw;
+    bottom: 6vw;
+  }
+  .drop .rack {
+    grid-template-columns: 1fr 1fr;
+    gap: 7vw 4vw;
+    margin-top: 7vw;
+  }
+  .drop .arrivals,
+  .drop .look > div + div,
+  .drop .story > div {
+    padding: 9vw var(--pad);
+  }
+  .drop h2,
+  .drop .look h2,
+  .drop .story h2 {
+    font-size: 7.5vw;
+  }
+  .drop .off {
+    height: 74vw;
+  }
+  .drop .off > div {
+    bottom: 7vw;
+  }
+  .drop .look,
+  .drop .story {
+    display: block;
+  }
+  .drop .look > div:first-child {
+    height: 100vw;
+  }
+  .drop .story > img {
+    position: static;
+    height: 55vw;
+    width: 100%;
+  }
+  .drop footer {
+    flex-wrap: wrap;
+    gap: 24px;
+    padding-block: 10vw;
+  }
+  .drop footer nav {
+    order: 4;
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.drop) {
+    scroll-behavior: auto;
+  }
+  .drop * {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

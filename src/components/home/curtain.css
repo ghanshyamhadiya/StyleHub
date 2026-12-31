@@ -1,0 +1,55 @@
+body:has(.dropCurtain) {
+  overflow: hidden;
+}
+.dropCurtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-content: center;
+  color: #151511;
+  background: #f8f5ef;
+  text-align: center;
+  font-family: Arial, sans-serif;
+}
+.dropCurtain strong {
+  font:
+    1000 clamp(46px, 9vw, 155px) / 1 "Arial Black",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.075em;
+}
+.dropCurtain div {
+  height: 3px;
+  background: #dedacf;
+  margin: 22px 0 14px;
+}
+.dropCurtain span {
+  display: block;
+  height: 100%;
+  background: #595d3e;
+  transform-origin: left;
+  transition: transform 0.24s ease;
+}
+.dropCurtain small {
+  font: 600 13px monospace;
+}
+.drop[aria-busy="true"] .campaign * {
+  animation-play-state: paused;
+}
+.dropCurtain:has(+ .drop[aria-busy="false"]) {
+  animation: liftCurtain 0.52s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+@keyframes liftCurtain {
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dropCurtain span {
+    transition: none;
+  }
+  .dropCurtain:has(+ .drop[aria-busy="false"]) {
+    display: none;
+  }
+}
