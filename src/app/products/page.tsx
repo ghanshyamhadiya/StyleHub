@@ -1,35 +1,21 @@
-import type { Metadata } from "next";
-import { ProductsPageScreen } from "@/components/screens";
-import { absoluteUrl, getSiteUrl } from "@/lib/seo/site";
+import Drop from "@/components/home/Drop";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 1800;
-
-const baseUrl = getSiteUrl();
-
-export const metadata: Metadata = {
-  title: "Shop All Streetwear — Hoodies, Jackets, Joggers & More",
+export const metadata = {
+  title: "Shop the collection",
   description:
-    "Browse all premium streetwear at StyleHub. Hoodies, jackets, joggers, caps, sneakers and accessories. Filter by size, color and price. New drops every week.",
-  alternates: {
-    canonical: `${baseUrl}/products`,
-  },
-  openGraph: {
-    title: "Shop All Streetwear — Hoodies, Jackets, Joggers & More",
-    description:
-      "Browse all premium streetwear at StyleHub. Hoodies, jackets, joggers, caps, sneakers and accessories. Filter by size, color and price. New drops every week.",
-    url: `${baseUrl}/products`,
-    images: [
-      {
-        url: absoluteUrl("/og-image.jpg"),
-        width: 1200,
-        height: 630,
-        alt: "StyleHub Premium Streetwear India",
-      },
-    ],
-  },
+    "Explore the StyleHub collection of relaxed layers, boxy tees and cargo essentials.",
+  robots: { index: false },
 };
-
-export default function ProductsPage() {
-  return <ProductsPageScreen />;
+export default function ProductsPage({
+  searchParams,
+}: {
+  searchParams: { gender?: string; edit?: string; q?: string };
+}) {
+  return (
+    <Drop
+      shop
+      edit={searchParams.gender || searchParams.edit}
+      initialSearch={searchParams.q}
+    />
+  );
 }

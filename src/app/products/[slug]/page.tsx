@@ -1,3 +1,5 @@
+import Drop from "@/components/home/Drop";
+import { collection, slugFor, photo } from "@/components/home/collection";
 import type { Metadata } from "next";
 import JsonLd from "@/components/seo/JsonLd";
 import { ProductDetailScreen } from "@/components/screens";
@@ -9,7 +11,7 @@ import {
 } from "@/lib/seo/structured-data";
 import { absoluteUrl, getSiteUrl, truncateSeoText } from "@/lib/seo/site";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 type ProductSeoRecord = {
   title: string;
@@ -49,12 +51,16 @@ function buildProductDescription(product: ProductSeoRecord) {
   const activeVariants = (product.variants || []).filter(
     (variant) => variant.isActive !== false,
   );
-  const sizes = [...new Set(activeVariants.map((variant) => variant.size).filter(Boolean))];
+  const sizes = [
+    ...new Set(activeVariants.map((variant) => variant.size).filter(Boolean)),
+  ];
   const discountPercent =
     product.discountPercent && product.discountPercent > 0
       ? product.discountPercent
       : product.price > product.discountPrice
-        ? Math.round(((product.price - product.discountPrice) / product.price) * 100)
+        ? Math.round(
+            ((product.price - product.discountPrice) / product.price) * 100,
+          )
         : 0;
 
   return [
@@ -73,6 +79,14 @@ export async function generateMetadata({
 }: {
   params: { slug: string };
 }): Promise<Metadata> {
+  const item = collection.find((p) => slugFor(p) === params.slug);
+  if (item)
+    return {
+      title: item.name,
+      description: item.description,
+      robots: { index: false },
+      openGraph: { images: [absoluteUrl(photo(item.id))] },
+    };
   try {
     const product = await getProductSeoRecord(params.slug);
 
@@ -85,7 +99,9 @@ export async function generateMetadata({
 
     const price = product.discountPrice || product.price;
     const description = buildProductDescription(product);
-    const firstImage = product.images?.[0] ? absoluteUrl(product.images[0]) : absoluteUrl("/og-image.jpg");
+    const firstImage = product.images?.[0]
+      ? absoluteUrl(product.images[0])
+      : absoluteUrl("/og-image.jpg");
     const title = `${product.title} by ${product.brand} — ₹${price}`;
 
     return {
@@ -122,25 +138,23 @@ export async function generateMetadata({
   }
 }
 
-export async function generateStaticParams() {
-  try {
-    await connectDB();
-    const products = await Product.find({
-      isPublished: true,
-      archivedAt: null,
-    })
-      .select("slug")
-      .lean<Array<{ slug: string }>>();
-
-    return products
-      .filter((product) => Boolean(product.slug))
-      .map((product) => ({ slug: product.slug }));
-  } catch {
-    return [];
-  }
-}
-
-export default async function ProductPage({ params }: { params: { slug: string } }) {
+export default async function ProductPage({
+  params,
+  searchParams,
+}: {
+  params: { slug: string };
+  searchParams: { color?: string };
+}) {
+  const index = collection.findIndex((p) => slugFor(p) === params.slug);
+  if (index >= 0)
+    return (
+      <Drop
+        key={params.slug}
+        shop
+        product={index}
+        initialTone={searchParams.color}
+      />
+    );
   let product: ProductSeoRecord | null = null;
 
   try {
