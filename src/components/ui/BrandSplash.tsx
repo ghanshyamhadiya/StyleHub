@@ -1,11 +1,13 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
 export const SPLASH_DURATION_MS = 2300;
 
 export default function BrandSplash() {
+  const path = usePathname();
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
@@ -16,6 +18,7 @@ export default function BrandSplash() {
     return () => window.clearTimeout(timeout);
   }, []);
 
+  if (path === "/" || path === "/products" || path?.startsWith("/products/")) return null;
   return (
     <AnimatePresence>
       {visible ? (

@@ -1,0 +1,630 @@
+html:has(.drop) {
+  scroll-behavior: smooth;
+}
+body:has(.drop dialog[open]) {
+  overflow: hidden;
+}
+.drop {
+  --paper: #f8f5ef;
+  --pad: 3.4vw;
+  background: var(--paper);
+  color: #241f19;
+  font:
+    400 clamp(14px, 1.12vw, 20px) / 1.45 var(--field-text),
+    sans-serif;
+  overflow: clip;
+}
+.drop * {
+  box-sizing: border-box;
+}
+.drop :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.drop button,
+.drop a {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: none;
+}
+.drop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.drop svg {
+  width: 1.3em;
+  height: 1.3em;
+  display: inline;
+  vertical-align: middle;
+  stroke-width: 1.4;
+}
+.drop :is(h1, h2, h3, .logo) {
+  font:
+    500 3.3vw/1.02 var(--field-display),
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.031em;
+}
+.drop .logo {
+  font-size: clamp(22px, 2.2vw, 42px);
+  letter-spacing: 0.13em;
+}
+.drop :is(nav, .tools, footer, .panelTitle, .lookTitle) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.drop nav {
+  gap: 2vw;
+  font-size: clamp(13px, 1vw, 17px);
+  letter-spacing: 0.035em;
+}
+.drop nav a:hover,
+.drop footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.drop > header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 68px;
+  padding: 1.45vw var(--pad);
+}
+.drop > header nav {
+  grid-area: 1/1;
+  justify-self: start;
+}
+.drop > header .logo {
+  grid-area: 1/2;
+}
+.drop .tools {
+  justify-self: end;
+  gap: 1.5vw;
+  font-size: clamp(16px, 1.28vw, 21px);
+}
+.drop .mobileMenu {
+  display: none;
+}
+.drop .campaign {
+  height: clamp(480px, 55vw, 86svh);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #2d1d14;
+  color: #fcf7ee;
+}
+.drop .heroPhoto {
+  position: absolute;
+  inset: 0;
+  object-position: 68% 19%;
+  transform: translateY(var(--scroll, 0));
+  z-index: -1;
+}
+.drop .headline {
+  position: absolute;
+  left: 8%;
+  top: 50%;
+  translate: 0 -42%;
+  animation: dropIn 0.9s ease-out;
+}
+.drop :is(.headline, .story, .match) small,
+.drop .lookLink {
+  font-size: clamp(10px, 0.78vw, 14px);
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+.drop .headline h1 {
+  font-size: clamp(60px, 7.4vw, 148px);
+  margin: 0.23em 0 0.46em;
+}
+.drop em {
+  font-style: italic;
+}
+.drop .headline .under {
+  padding-bottom: 0.5em;
+  gap: 1.8em;
+}
+.drop .lookLink {
+  position: absolute;
+  bottom: 6%;
+  right: var(--pad);
+  text-shadow: 0 1px 6px #211b14;
+}
+.outfit {
+  display: grid;
+  grid-template-columns: 47% 53%;
+  grid-template-rows: 26% 37% 37%;
+  margin: 4vw 6vw;
+  position: relative;
+}
+.portrait {
+  aspect-ratio: 1;
+  grid-area: 1/1/4/2;
+  position: relative;
+  align-self: center;
+}
+.drop .pin {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  top: 44.5%;
+  left: 62%;
+  right: 0;
+  height: 44px;
+  translate: 0 -50%;
+  color: white;
+}
+.drop .pin1 {
+  top: 81.5%;
+  left: 55%;
+}
+.drop .pin span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #fffc;
+  border-radius: 100%;
+  background: #251e1766;
+  font-size: 12px;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.drop .pin:after {
+  content: "";
+  width: 100%;
+  height: 1px;
+  background: #fffc;
+}
+.lookTitle {
+  margin-left: 12%;
+  border-bottom: 1px solid #3424193b;
+}
+.drop .lookTitle .under {
+  font-size: 14px;
+  gap: 1em;
+}
+.match {
+  display: grid;
+  grid-template-columns: 10% 36% 1fr;
+  align-items: center;
+  gap: 3%;
+  position: relative;
+}
+.match:before {
+  content: "";
+  height: 1px;
+  background: #8b7c67;
+}
+.match1:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 0;
+  height: 1px;
+  background: #34241924;
+}
+.drop .matchImage {
+  width: 100%;
+  height: 84%;
+  min-height: 0;
+  perspective: 800px;
+}
+.drop .matchImage img {
+  height: 12vw;
+}
+.drop .match h3 {
+  font-size: clamp(21px, 2vw, 42px);
+  margin: 0.25em 0;
+}
+.drop .match h3 svg {
+  width: 0.66em;
+  height: 0.66em;
+}
+.drop .match .tones {
+  margin: 0.4em 0 0 -4px;
+}
+.drop .match .tones span {
+  width: clamp(15px, 1.2vw, 24px);
+}
+.outfit:has(.match0:is(:hover, :focus-within)) .pin0 span,
+.outfit:has(.match1:is(:hover, :focus-within)) .pin1 span,
+.drop .pin:is(:hover, :focus-visible) span {
+  background: var(--paper);
+  color: #231909;
+}
+.outfit:has(.pin0:is(:hover, :focus-visible)) .match0 img,
+.outfit:has(.pin1:is(:hover, :focus-visible)) .match1 img,
+.match:is(:hover, :focus-within) img {
+  transform: translateY(-4%) rotateY(10deg) scale(1.045);
+}
+.drop .story {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8vw;
+  align-items: center;
+  padding: 3.2vw 6vw;
+  background: #efeae1;
+}
+.drop .story h2 {
+  font-size: clamp(30px, 2.8vw, 60px);
+  margin-top: 0.35em;
+}
+.drop .story > div:first-child p {
+  max-width: 48ch;
+  margin: 0.9em 0 0;
+}
+@media (max-width: 900px) {
+  .drop > header {
+    display: flex;
+    justify-content: space-between;
+    min-height: 60px;
+  }
+  .drop#top > header nav {
+    display: none;
+  }
+  .drop .tools {
+    gap: 14px;
+  }
+  .drop .mobileMenu {
+    display: block;
+  }
+  .drop .outfit {
+    margin: 4vw 3vw;
+  }
+  .drop .match h3 {
+    font-size: 20px;
+  }
+}
+@media (max-width: 720px) {
+  .drop .campaign {
+    height: clamp(480px, 74svh, 790px);
+  }
+  .drop .heroPhoto {
+    object-position: 74% center;
+  }
+  .drop .campaign:after {
+    content: "";
+    position: absolute;
+    inset: 35% 0 0;
+    background: linear-gradient(transparent, #1b100ac9);
+    z-index: -1;
+  }
+  .drop .headline {
+    top: auto;
+    bottom: 9%;
+    left: 6%;
+    translate: none;
+  }
+  .drop .headline h1 {
+    font-size: clamp(46px, 12vw, 75px);
+  }
+  .drop .lookLink {
+    display: none;
+  }
+  .drop .outfit {
+    margin: 8vw 5vw;
+    display: flex;
+    flex-direction: column;
+  }
+  .drop .lookTitle {
+    order: -1;
+    margin: 0 0 5vw;
+    border: none;
+  }
+  .drop .lookTitle h2 {
+    font-size: clamp(26px, 7.4vw, 40px);
+  }
+  .drop .lookTitle .under {
+    gap: 0.25em;
+    font-size: 13px;
+  }
+  .portrait {
+    width: 100%;
+  }
+  .drop .pin {
+    right: auto;
+    width: 44px;
+  }
+  .drop .pin:after {
+    display: none;
+  }
+  .match {
+    grid-template-columns: 32% 1fr;
+    gap: 6%;
+    padding: 3vw 0;
+  }
+  .match:before {
+    display: none;
+  }
+  .match1:after {
+    left: 0;
+  }
+  .drop .matchImage img {
+    height: 26vw;
+  }
+  .drop .match h3 {
+    font-size: clamp(19px, 5.8vw, 30px);
+  }
+  .drop .match .tones {
+    margin-top: 0;
+  }
+  .drop .story {
+    display: block;
+    padding: 8vw 6vw;
+  }
+  .drop .story > div + div {
+    margin-top: 6vw;
+  }
+  .drop#top footer {
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 7vw 5vw;
+  }
+  .drop footer nav {
+    order: 4;
+    width: 100%;
+  }
+  .drop footer .logo {
+    width: 100%;
+  }
+}
+
+.drop .blackBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  background: #10100e;
+  color: white;
+  padding: 1em 1.65em;
+  font-size: max(12px, 1.1vw);
+  text-transform: uppercase;
+  transition: background 0.25s;
+}
+.drop .blackBtn:hover {
+  background: #505238;
+}
+.drop .blackBtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.drop .garment {
+  object-fit: contain;
+  transition:
+    filter 0.45s,
+    transform 0.5s;
+}
+.drop [data-tone="Black"] {
+  filter: grayscale(1) brightness(0.52) contrast(1.04);
+}
+.drop [data-tone="Sand"] {
+  filter: grayscale(1) brightness(2.3) contrast(0.65) sepia(0.35);
+}
+.drop [data-tone="Stone"] {
+  filter: grayscale(1) brightness(1.6) contrast(0.65);
+}
+.drop .tones {
+  display: flex;
+  align-items: center;
+  margin: 1em 0 2em;
+}
+.drop .tones button {
+  padding: 5px;
+  min-height: 34px;
+  display: grid;
+  place-items: center;
+}
+.drop .tones span {
+  display: block;
+  background: gray;
+  width: clamp(21px, 2.5vw, 48px);
+  aspect-ratio: 1;
+  border-radius: 100%;
+  transition: transform 0.25s;
+}
+.drop .tones button:hover span {
+  transform: scale(1.1);
+}
+.drop .tones [aria-pressed="true"] span {
+  outline: 1px solid;
+  outline-offset: 3px;
+}
+.drop .under {
+  display: inline-flex;
+  align-items: center;
+  border-bottom: 1px solid;
+  gap: 0.25em;
+}
+.drop .dropRow {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  gap: 1.4em;
+  border-bottom: 1px solid #0003;
+  padding: 1em 0;
+}
+.drop .dropRow span {
+  flex: 1;
+}
+.drop .dropRow img {
+  width: 24%;
+  height: clamp(76px, 8vw, 165px);
+}
+
+.drop dialog .blackBtn {
+  width: 100%;
+  margin: 1.5em 0 0;
+}
+.drop .story p,
+.drop dialog p {
+  font-weight: 400;
+  line-height: 1.55;
+  margin: 1.4em 0;
+}
+.drop details {
+  border-top: 1px solid #0003;
+  padding: 1em 0;
+}
+.drop summary {
+  cursor: pointer;
+  list-style: none;
+}
+.drop summary:after {
+  content: "+";
+  float: right;
+}
+.drop details[open] summary:after {
+  content: "−";
+}
+.drop footer {
+  background: #241d17;
+  color: white;
+  padding: 2.6vw var(--pad);
+  font-size: max(13px, 1vw);
+}
+.drop dialog {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  background: var(--paper);
+  color: #111;
+  width: min(450px, 100%);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  padding: 30px;
+  font-size: 16px;
+}
+.drop dialog[open] {
+  animation: dropIn 0.3s;
+}
+.drop dialog::backdrop {
+  background: #110e0a70;
+  backdrop-filter: blur(4px);
+}
+.drop dialog h2 {
+  font-size: 32px;
+}
+.drop dialog > img {
+  height: 32vh;
+}
+.drop dialog nav {
+  display: grid;
+  gap: 24px;
+}
+.drop dialog input {
+  border: 1px solid;
+  padding: 12px;
+  width: 100%;
+  color: black;
+  background: white;
+}
+.drop dialog .under {
+  margin-top: 20px;
+}
+.drop .panelTitle {
+  margin-bottom: 24px;
+}
+.drop .sizes {
+  display: flex;
+  gap: 10px;
+}
+.drop .sizes button {
+  border: 1px solid;
+  padding: 12px;
+  flex: 1;
+}
+.drop .sizes [aria-pressed="true"] {
+  background: black;
+  color: white;
+}
+@keyframes dropRise {
+  from {
+    translate: 0 25px;
+    scale: 0.965;
+  }
+}
+@keyframes dropTurn {
+  from {
+    opacity: 0;
+    transform: rotateY(-40deg) translateZ(-120px);
+  }
+}
+@keyframes dropIn {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.drop) {
+    scroll-behavior: auto;
+  }
+  .drop * {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+.drop :is(.headline, .story, .match) small,
+.drop .lookLink,
+.drop .fieldStage small {
+  font-weight: 500;
+  letter-spacing: 0.16em;
+}
+.drop button,
+.drop a,
+.drop select,
+.drop input {
+  font-family: inherit;
+}
+.drop .headline .under {
+  font-size: clamp(14px, 1.1vw, 21px);
+}
+.drop .story p {
+  line-height: 1.7;
+}
+.drop .fieldStage .fieldIntro h2 em,
+.drop .headline h1 em {
+  font-weight: 500;
+}
+.drop .outfit {
+  margin-block: 6vw;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .drop .portrait {
+      animation: portraitReveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 78%;
+    }
+    .drop .match {
+      animation: dropRise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+@keyframes portraitReveal {
+  from {
+    clip-path: inset(8% 4%);
+    transform: perspective(1000px) rotateX(9deg);
+  }
+  to {
+    clip-path: inset(0);
+    transform: perspective(1000px) rotateX(0);
+  }
+}

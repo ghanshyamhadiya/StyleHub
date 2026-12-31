@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/seo/JsonLd";
-import { HomePageScreen } from "@/components/screens";
+import Drop from "@/components/home/Drop";
 import {
   generateOrganizationStructuredData,
   generateWebsiteStructuredData,
@@ -10,24 +10,24 @@ import { absoluteUrl, getSiteUrl } from "@/lib/seo/site";
 const baseUrl = getSiteUrl();
 
 export const metadata: Metadata = {
-  title: "StyleHub — Premium Streetwear Online India",
+  title: "StyleHub — The Field Edit",
   description:
-    "Shop the latest streetwear drops at StyleHub. Oversized hoodies, premium jackets, joggers and accessories. New collection 2025. Free shipping above ₹999 across India.",
+    "Explore relaxed tailoring, knitwear and everyday layers from the StyleHub collection.",
   alternates: {
     canonical: baseUrl,
   },
   openGraph: {
     type: "website",
-    title: "StyleHub — Premium Streetwear Online India",
+    title: "StyleHub — The Field Edit",
     description:
-      "Shop the latest streetwear drops at StyleHub. Oversized hoodies, premium jackets, joggers and accessories. New collection 2025. Free shipping above ₹999 across India.",
+      "Explore relaxed tailoring, knitwear and everyday layers from the StyleHub collection.",
     url: baseUrl,
     images: [
       {
-        url: absoluteUrl("/og-image.jpg"),
-        width: 1200,
-        height: 630,
-        alt: "StyleHub Premium Streetwear India",
+        url: absoluteUrl("/drop/atelier.webp"),
+        width: 1774,
+        height: 887,
+        alt: "StyleHub field jacket and knit polo",
       },
     ],
   },
@@ -38,7 +38,7 @@ export default function HomePage() {
     <>
       <JsonLd data={generateOrganizationStructuredData(baseUrl)} />
       <JsonLd data={generateWebsiteStructuredData(baseUrl)} />
-      <HomePageScreen />
+      <Drop />
     </>
   );
 }
