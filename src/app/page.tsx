@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/seo/JsonLd";
-import { HomePageScreen } from "@/components/screens";
+import Drop from "@/components/home/Drop";
 import {
   generateOrganizationStructuredData,
   generateWebsiteStructuredData,
@@ -12,7 +12,7 @@ const baseUrl = getSiteUrl();
 export const metadata: Metadata = {
   title: "StyleHub — Premium Streetwear Online India",
   description:
-    "Shop the latest streetwear drops at StyleHub. Oversized hoodies, premium jackets, joggers and accessories. New collection 2025. Free shipping above ₹999 across India.",
+    "Shop the latest streetwear drops at StyleHub. Oversized hoodies, premium jackets, joggers and accessories. Explore the new collection.",
   alternates: {
     canonical: baseUrl,
   },
@@ -20,13 +20,13 @@ export const metadata: Metadata = {
     type: "website",
     title: "StyleHub — Premium Streetwear Online India",
     description:
-      "Shop the latest streetwear drops at StyleHub. Oversized hoodies, premium jackets, joggers and accessories. New collection 2025. Free shipping above ₹999 across India.",
+      "Shop the latest streetwear drops at StyleHub. Oversized hoodies, premium jackets, joggers and accessories. Explore the new collection.",
     url: baseUrl,
     images: [
       {
-        url: absoluteUrl("/og-image.jpg"),
-        width: 1200,
-        height: 630,
+        url: absoluteUrl("/drop/hero.webp"),
+        width: 1536,
+        height: 1024,
         alt: "StyleHub Premium Streetwear India",
       },
     ],
@@ -38,7 +38,7 @@ export default function HomePage() {
     <>
       <JsonLd data={generateOrganizationStructuredData(baseUrl)} />
       <JsonLd data={generateWebsiteStructuredData(baseUrl)} />
-      <HomePageScreen />
+      <Drop />
     </>
   );
 }
