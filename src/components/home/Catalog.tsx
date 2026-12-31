@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { ArrowUpRight, Heart, Minus, Plus, Search, X } from "lucide-react";
+import { ArrowUpRight, Heart, Search, X } from "lucide-react";
 import {
   collection,
   colors,
@@ -12,6 +12,7 @@ import {
   price,
   type Tone,
 } from "./collection";
+import ColorCarousel from "./ColorCarousel";
 import Garment from "./Garment";
 import "./catalog.css";
 
@@ -20,6 +21,7 @@ type Props = {
   edit: string;
   initialSearch: string;
   tones: Tone[];
+  selectTone: (tone: Tone) => void;
   previewColor: (tone: Tone) => void;
   swatches: (i: number) => ReactNode;
   saved: number[];
@@ -27,7 +29,7 @@ type Props = {
   add: (i: number, size: string) => void;
 };
 const groups = ["All", "Tops", "Bottoms", "Layers", "Accessories"];
-const all = [5, 0, 6, 1, 4, 2, 8, 3, 7];
+const all = [9, 5, 0, 6, 1, 4, 2, 8, 3, 7];
 
 export default function Catalog({
   product,
@@ -36,6 +38,7 @@ export default function Catalog({
   tones,
   swatches,
   previewColor,
+  selectTone,
   saved,
   toggle,
   add,
@@ -45,7 +48,7 @@ export default function Catalog({
   const [color, tint] = useState("");
   const [term, search] = useState(initialSearch);
   const [size, pick] = useState("");
-  const [zoom, magnify] = useState(false);
+
   const [guide, showGuide] = useState(false);
   const [range, limit] = useState(0);
   const item = collection[product];
@@ -229,29 +232,11 @@ export default function Catalog({
         <Link href="/products">Shop all</Link> / {item.name}
       </div>
       <section className="detailSheet">
-        <button
-          className="focusPiece"
-          aria-label={zoom ? "Zoom out" : "Zoom in"}
-          aria-pressed={zoom}
-          onClick={() => magnify(!zoom)}
-          onPointerMove={(e) => {
-            const el = e.currentTarget,
-              r = el.getBoundingClientRect(),
-              x = (e.clientX - r.left) / r.width,
-              y = (e.clientY - r.top) / r.height;
-            el.style.setProperty("--focus", x * 100 + "% " + y * 100 + "%");
-            el.style.setProperty("--angle", (x - 0.5) * 20 + "deg");
-          }}
-          onPointerLeave={(e) => {
-            e.currentTarget.style.removeProperty("--angle");
-            e.currentTarget.style.removeProperty("--focus");
-          }}
-        >
-          <Garment index={product} tone={tones[product]} />
-          <span>
-            {zoom ? <Minus /> : <Plus />} {zoom ? "Zoom out" : "Zoom in"}
-          </span>
-        </button>
+        <ColorCarousel
+          product={product}
+          tone={tones[product]}
+          select={selectTone}
+        />
         <div className="specs">
           <small>01 &nbsp; / &nbsp; {item.group}</small>
           <h1>{item.name}</h1>

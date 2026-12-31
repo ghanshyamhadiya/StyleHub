@@ -208,6 +208,11 @@ export default function Drop({
   function move(step: number) {
     setActive((a) => (a + step + 4) % 4);
   }
+  function chooseTone(i: number, c: Tone) {
+    setTones((prev) => prev.map((t, j) => (i === j ? c : t)));
+    if (i === product)
+      window.history.replaceState(window.history.state, "", productUrl(i, c));
+  }
   function swatches(i: number) {
     return (
       <div
@@ -222,15 +227,7 @@ export default function Drop({
             title={c}
             aria-label={c}
             aria-pressed={tones[i] === c}
-            onClick={() => {
-              setTones((prev) => prev.map((t, j) => (i === j ? c : t)));
-              if (i === product)
-                window.history.replaceState(
-                  window.history.state,
-                  "",
-                  productUrl(i, c),
-                );
-            }}
+            onClick={() => chooseTone(i, c)}
           >
             <span style={{ backgroundColor: colors[c] }} />
           </button>
@@ -330,6 +327,7 @@ export default function Drop({
                   ),
                 )
               }
+              selectTone={(tone) => chooseTone(product, tone)}
               swatches={swatches}
               saved={saved}
               toggle={(i) =>

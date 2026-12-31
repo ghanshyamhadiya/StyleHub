@@ -150,49 +150,6 @@
   align-items: start;
   margin-bottom: 6vw;
 }
-.drop .focusPiece {
-  display: block;
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  height: min(54vw, 78vh);
-  padding: 2vw 4vw 5vw;
-  perspective: 1100px;
-  cursor: zoom-in;
-  animation: dropTurn 0.65s;
-}
-.drop .focusPiece img {
-  transform: rotateY(var(--angle, -5deg));
-  transform-origin: center;
-}
-.drop .focusPiece[aria-pressed="true"] {
-  cursor: zoom-out;
-}
-.drop .focusPiece[aria-pressed="true"] img {
-  transform-origin: var(--focus, center);
-  transform: scale(2);
-}
-.focusPiece span {
-  position: absolute;
-  bottom: 1%;
-  left: 1%;
-  font-size: 13px;
-  background: #f8f5ef;
-  padding: 9px;
-}
-.focusPiece:after {
-  content: "";
-  position: absolute;
-  bottom: 3%;
-  left: 23%;
-  width: 54%;
-  height: 2vw;
-  background: radial-gradient(ellipse, #392e2252, transparent 68%);
-  filter: blur(5px);
-}
-.focusPiece[aria-pressed="true"]:after {
-  display: none;
-}
 .drop .specs {
   padding-top: 2vw;
 }
@@ -315,14 +272,7 @@
     display: block;
     margin-bottom: 12vw;
   }
-  .drop .focusPiece {
-    height: 86vw;
-    padding: 2vw 6vw 12vw;
-  }
-  .focusPiece:after {
-    height: 5vw;
-    bottom: 5%;
-  }
+
   .drop .specs {
     padding-top: 6vw;
   }
@@ -331,5 +281,104 @@
   }
   .drop .pair h2 {
     font-size: 7vw;
+  }
+}
+.drop .tones span {
+  box-shadow: inset 0 0 0 1px #1112;
+}
+.colourViewer {
+  align-self: center;
+  min-width: 0;
+}
+.colourOrbit {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 1.3;
+  touch-action: pan-y pinch-zoom;
+  perspective: 1000px;
+}
+.drop .colourPiece {
+  position: absolute;
+  inset: 6% 22% 12%;
+  width: 56%;
+  height: 82%;
+  cursor: zoom-in;
+  transition:
+    translate 0.54s cubic-bezier(0.22, 0.8, 0.25, 1),
+    scale 0.54s cubic-bezier(0.22, 0.8, 0.25, 1),
+    rotate 0.54s,
+    opacity 0.42s;
+}
+.colourPiece[data-slot="centre"] {
+  z-index: 3;
+}
+.drop .colourPiece:is([data-slot="left"], [data-slot="right"]) {
+  opacity: 0.39;
+  scale: 0.56;
+  cursor: pointer;
+  z-index: 2;
+}
+.colourPiece[data-slot="left"] {
+  translate: -69% -3%;
+  rotate: y 23deg;
+}
+.colourPiece[data-slot="right"] {
+  translate: 69% -3%;
+  rotate: y -23deg;
+}
+.drop
+  .colourPiece:is([data-slot="left"], [data-slot="right"]):is(
+    :hover,
+    :focus-visible
+  ) {
+  opacity: 0.7;
+  scale: 0.6;
+}
+.drop .colourPiece[data-slot="back"],
+.colourOrbit[data-zoom="true"] .colourPiece:not([data-slot="centre"]) {
+  scale: 0.32;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.colourOrbit:after {
+  content: "";
+  position: absolute;
+  inset: auto 29% 8%;
+  height: 3%;
+  background: radial-gradient(ellipse, #392e2255, transparent 69%);
+  filter: blur(5px);
+}
+.drop .colourOrbit[data-zoom="true"] [data-slot="centre"] {
+  scale: 1.8;
+  cursor: zoom-out;
+}
+.colourOrbit[data-zoom="true"] img {
+  transform-origin: var(--focus, center);
+  scale: 1.24;
+}
+.colourOrbit[data-zoom="true"]:after {
+  display: none;
+}
+.orbitControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.drop .orbitControls button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.orbitControls button:nth-child(2) {
+  font-size: 13px;
+}
+@media (max-width: 720px) {
+  .colourOrbit {
+    aspect-ratio: 1.19;
+  }
+  .colourOrbit:after {
+    bottom: 10%;
   }
 }

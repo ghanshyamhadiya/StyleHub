@@ -12,8 +12,16 @@ export default function Garment({
     <img
       className="garment"
       data-base={item.tones[0]}
-      data-tone={tone === item.tones[0] ? "Original" : tone}
-      src={photo(item.id)}
+      data-tone={
+        item.id === "classic"
+          ? "Original"
+          : tone === item.tones[0]
+            ? "Original"
+            : tone
+      }
+      src={photo(
+        item.id === "classic" && tone !== "Red" ? tone.toLowerCase() : item.id,
+      )}
       alt={tone + " " + item.name}
       draggable={false}
     />

@@ -3,6 +3,9 @@ export const colors = {
   Black: "#232220",
   Sand: "#cdbba4",
   Stone: "#96938f",
+  Red: "#c00822",
+  Blue: "#093997",
+  White: "#fff",
 };
 export type Tone = keyof typeof colors;
 export const sizes = ["S", "M", "L", "XL"];
@@ -117,6 +120,17 @@ export const collection: Piece[] = [
     fit: "Adjustable · One size",
     pairing: "shell",
   },
+  {
+    id: "classic",
+    name: "Classic Tee",
+    price: 1199,
+    tones: ["Red", "White", "Blue"],
+    group: "Tops",
+    description:
+      "A clean crew neck, generous sleeves and a straight hem. Wear it loose over cargos or tucked into a pair of high-rise trousers.",
+    fit: "Relaxed fit · Dropped shoulder",
+    pairing: "shorts",
+  },
 ];
 export const price = (amount: number) => "₹" + amount.toLocaleString("en-IN");
 export const photo = (name: string) => "/drop/" + name + ".webp";
@@ -124,7 +138,7 @@ export const slugFor = (item: Piece) => "drop-" + item.id;
 export const productUrl = (index: number, tone: Tone) =>
   "/products/" + slugFor(collection[index]) + "?color=" + tone;
 export const edits: Record<string, number[]> = {
-  men: [5, 1, 0, 7, 3, 8],
-  women: [6, 4, 1, 2, 8, 3],
+  men: [9, 5, 1, 0, 7, 3, 8],
+  women: [9, 6, 4, 1, 2, 8, 3],
   off: [3, 7, 8, 1],
 };
