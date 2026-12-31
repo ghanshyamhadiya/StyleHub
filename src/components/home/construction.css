@@ -1,0 +1,220 @@
+.drop .construction {
+  min-height: 360svh;
+  background: #28291f;
+  color: #f8f5ef;
+  --glow: #55543d;
+}
+#craft-shirt {
+  background: #233342;
+  --glow: #5c7386;
+}
+#craft-trousers {
+  background: #30251f;
+  --glow: #796354;
+}
+.craftStage {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 24% 44% 27%;
+  gap: 2.5%;
+  align-items: center;
+  padding: 12svh 5vw 3svh;
+  background: radial-gradient(ellipse at 47% 50%, var(--glow), transparent 65%);
+}
+.drop .craftNav {
+  position: absolute;
+  top: 1.5svh;
+  left: 5vw;
+  right: 5vw;
+  border-bottom: 1px solid #ffffff33;
+}
+.drop .craftNav a {
+  padding: 10px 0;
+  opacity: 0.75;
+}
+.drop .craftNav a:is(:hover, [aria-current]) {
+  opacity: 1;
+  box-shadow: 0 1px currentColor;
+}
+.craftIntro small,
+.rotateHint {
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+}
+.drop .craftIntro h2 {
+  font-size: clamp(44px, 5vw, 110px);
+  margin: 1.6rem 0 2rem;
+  text-wrap: balance;
+}
+.turntable {
+  position: relative;
+  height: 81svh;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+.turntable:active {
+  cursor: grabbing;
+}
+.turntable canvas,
+.drop .turntable img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 95%;
+  object-fit: contain;
+  opacity: 0;
+  pointer-events: none;
+}
+.turntable.rendered canvas,
+.drop .turntable:not(.rendered) img.active {
+  opacity: 1;
+  filter: drop-shadow(0 14px 14px #0003);
+  mask-image: linear-gradient(transparent, #000 1%, #000 99%, transparent);
+}
+.rotateHint {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 10px;
+  opacity: 0.8;
+}
+.leader {
+  position: absolute;
+  top: 47.5%;
+  left: calc(50% + 26px);
+  width: calc(55% - 26px);
+  height: 1px;
+  background: white;
+  box-shadow: 0 1px 2px #0006;
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+}
+.leader:before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  background: white;
+  border-radius: 100%;
+  box-shadow:
+    0 0 0 5px #ffffff55,
+    0 0 0 6px #0003;
+}
+.inspecting .leader {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 0.48s ease,
+    opacity 0.2s;
+}
+.craftTabs {
+  display: flex;
+  border-bottom: 1px solid #ffffff44;
+  justify-content: space-between;
+  margin-bottom: 1.3em;
+}
+.drop .craftTabs button {
+  font-size: clamp(12px, 1vw, 16px);
+  min-height: 44px;
+  opacity: 0.75;
+}
+.drop .craftTabs button[aria-pressed="true"] {
+  opacity: 1;
+  box-shadow: 0 1px currentColor;
+}
+.drop .craftNotes h3 {
+  font-size: clamp(28px, 2.65vw, 58px);
+}
+.drop .craftNotes p {
+  margin-top: 0.7em;
+  min-height: 4.6em;
+  line-height: 1.5;
+  color: #ffffffdb;
+}
+.craftCopy {
+  transition: opacity 0.22s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .turntable.focusing:not(.inspecting) + .craftNotes .craftCopy {
+    opacity: 0;
+  }
+  .turntable.inspecting + .craftNotes .craftCopy {
+    transition: opacity 0.32s 0.36s;
+  }
+}
+@media (max-width: 850px) {
+  .craftStage {
+    grid-template-columns: 1fr;
+    align-content: center;
+    text-align: center;
+    gap: 1svh;
+    padding: 9svh 5vw 2svh;
+  }
+  .drop .craftIntro h2 {
+    font-size: clamp(28px, 7vw, 44px);
+    margin: 0.16em 0;
+  }
+  .turntable {
+    height: 49svh;
+  }
+  .craftNotes {
+    width: min(100%, 510px);
+    margin: auto;
+  }
+  .craftTabs {
+    margin: 0 0 0.6em;
+  }
+  .drop .craftNotes h3 {
+    font-size: 25px;
+  }
+  .drop .craftNotes p {
+    font-size: 13px;
+    margin-top: 0.35em;
+    min-height: 3em;
+  }
+  .leader {
+    left: 50%;
+    top: calc(47.5% + 26px);
+    width: 1px;
+    height: calc(48% - 26px);
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  .inspecting .rotateHint {
+    opacity: 0;
+  }
+}
+@media (max-height: 680px) and (max-width: 850px) {
+  .turntable {
+    height: 40svh;
+  }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 480px) {
+  .drop .construction {
+    min-height: 0;
+  }
+  .craftStage {
+    position: relative;
+  }
+}
+@media (max-height: 480px) {
+  .drop .craftNav {
+    position: static;
+    grid-column: 1/-1;
+  }
+  .craftStage {
+    padding-block: 1em;
+  }
+  .turntable {
+    min-height: 240px;
+  }
+}

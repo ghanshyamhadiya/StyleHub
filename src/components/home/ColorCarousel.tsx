@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Minus, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Minus, Plus, Play, Pause } from "lucide-react";
 import Garment from "./Garment";
 import { collection, type Tone } from "./collection";
 
@@ -9,10 +9,14 @@ export default function ColorCarousel({
   product,
   tone,
   select,
+  playing,
+  setPlaying,
 }: {
   product: number;
   tone: Tone;
   select: (color: Tone) => void;
+  playing: boolean;
+  setPlaying: (value: boolean) => void;
 }) {
   const { tones, name } = collection[product];
   const active = tones.indexOf(tone);
@@ -26,7 +30,35 @@ export default function ColorCarousel({
   const start = useRef<{ x: number; y: number } | null>(null);
   const dragged = useRef(false);
   const [zoom, setZoom] = useState(false);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = orbit.current;
+    if (!el) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let inView = false;
+    function update() {
+      setVisible(inView && !document.hidden);
+      if (motion.matches) setPlaying(false);
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.intersectionRatio >= 0.45;
+        update();
+      },
+      { threshold: [0, 0.45] },
+    );
+    observer.observe(el);
+    document.addEventListener("visibilitychange", update);
+    motion.addEventListener("change", update);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", update);
+      motion.removeEventListener("change", update);
+    };
+  }, [setPlaying]);
+  const running = playing && visible && !zoom;
   function step(delta: number) {
+    setPlaying(false);
     setZoom(false);
     select(tones[(active + delta + tones.length) % tones.length]);
   }
@@ -58,11 +90,12 @@ export default function ColorCarousel({
       if (Math.abs(gesture.distance) < 32) return;
       gesture.changed = now;
       gesture.distance = 0;
+      setPlaying(false);
       select(tones[(active + Math.sign(delta) + tones.length) % tones.length]);
     }
     node.addEventListener("wheel", rotate, { passive: false });
     return () => node.removeEventListener("wheel", rotate);
-  }, [active, select, tones, zoom]);
+  }, [active, select, tones, zoom, setPlaying]);
   return (
     <section
       aria-label={name + " colours"}
@@ -78,6 +111,7 @@ export default function ColorCarousel({
     >
       <div
         ref={orbit}
+        onFocusCapture={() => setPlaying(false)}
         className="colourOrbit"
         data-zoom={zoom}
         onTouchStart={(e) => {
@@ -97,6 +131,7 @@ export default function ColorCarousel({
           }
         }}
         onPointerDown={(e) => {
+          setPlaying(false);
           dragged.current = false;
           if (e.pointerType !== "mouse" || e.button !== 0 || zoom) return;
           start.current = { x: e.clientX, y: e.clientY };
@@ -170,8 +205,35 @@ export default function ColorCarousel({
         <button onClick={() => step(-1)} aria-label="Previous colour">
           <ArrowLeft />
         </button>
-        <button onClick={() => setZoom(!zoom)}>
+        <button
+          onClick={() => {
+            setPlaying(false);
+            setZoom(!zoom);
+          }}
+        >
           {zoom ? <Minus /> : <Plus />} {zoom ? "Zoom out" : "Zoom in"}
+        </button>
+        <button
+          className="autoColour"
+          aria-label={
+            playing ? "Pause colour rotation" : "Play colour rotation"
+          }
+          onClick={() => {
+            setZoom(false);
+            setPlaying(!playing);
+          }}
+        >
+          {playing ? <Pause /> : <Play />}
+          <span className="timeTrack">
+            {running && (
+              <span
+                key={tone}
+                onAnimationEnd={() => {
+                  if (running) select(tones[(active + 1) % tones.length]);
+                }}
+              />
+            )}
+          </span>
         </button>
         <button onClick={() => step(1)} aria-label="Next colour">
           <ArrowRight />

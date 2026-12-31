@@ -5,6 +5,11 @@ export const colors = {
   Stone: "#96938f",
   Red: "#c00822",
   Blue: "#093997",
+  Espresso: "#422a21",
+  "Blue Stripe": "repeating-linear-gradient(90deg,#8baad0 0 3px,#fff 3px 6px)",
+  Ivory: "#e6ddce",
+  Taupe: "#958174",
+  Champagne: "#d9bea8",
   White: "#fff",
 };
 export type Tone = keyof typeof colors;
@@ -26,7 +31,7 @@ export const collection: Piece[] = [
     name: "Utility Cargo Shorts",
     price: 1499,
     tones: ["Olive", "Black", "Sand", "Stone"],
-    group: "Bottoms",
+    group: "Shorts",
     description:
       "Room through the thigh, an adjustable drawcord and deep side pockets. Cut to sit just above the knee.",
     fit: "Relaxed leg · Elastic waist",
@@ -70,7 +75,7 @@ export const collection: Piece[] = [
     name: "Cargo Pants",
     price: 2299,
     tones: ["Sand", "Black", "Stone"],
-    group: "Bottoms",
+    group: "Pants",
     description:
       "Straight, roomy legs fall over your shoes. Low-profile cargo pockets keep the lines clean.",
     fit: "Wide leg · Mid rise",
@@ -131,14 +136,62 @@ export const collection: Piece[] = [
     fit: "Relaxed fit · Dropped shoulder",
     pairing: "shorts",
   },
+
+  {
+    id: "dress",
+    name: "Draped Midi Dress",
+    price: 3899,
+    tones: ["Espresso", "Black", "Stone"],
+    group: "Dresses",
+    description:
+      "A softly draped neckline and a fitted waist open into a full skirt that falls below the knee.",
+    fit: "Fitted bodice · Flared skirt",
+    pairing: "jacket",
+  },
+  {
+    id: "shirt",
+    name: "Linen Shirt",
+    price: 2199,
+    tones: ["Blue Stripe", "Ivory", "Stone", "Black"],
+    group: "Shirts",
+    description:
+      "A casual linen shirt with a pointed collar. Long sleeves and a gently curved hem give it a clean line. Wear it tucked in or open over a tee.",
+    fit: "Relaxed fit · Curved hem",
+    pairing: "trousers",
+  },
+  {
+    id: "trousers",
+    name: "Pleated Trousers",
+    price: 2799,
+    tones: ["Taupe", "Black", "Stone"],
+    group: "Pants",
+    description:
+      "Fine front pleats give room through the hip. A pressed crease follows the straight leg to a full-length hem.",
+    fit: "Mid rise · Full-length straight leg",
+    pairing: "shirt",
+  },
+  {
+    id: "skirt",
+    name: "Bias Midi Skirt",
+    price: 2499,
+    tones: ["Champagne", "Stone", "Black"],
+    group: "Skirts",
+    description:
+      "Cut on the bias for a fluid drape, this skirt skims the hips and flares gently at the hem.",
+    fit: "High waist · Midi length",
+    pairing: "shirt",
+  },
 ];
 export const price = (amount: number) => "₹" + amount.toLocaleString("en-IN");
 export const photo = (name: string) => "/drop/" + name + ".webp";
 export const slugFor = (item: Piece) => "drop-" + item.id;
 export const productUrl = (index: number, tone: Tone) =>
-  "/products/" + slugFor(collection[index]) + "?color=" + tone;
+  "/products/" +
+  slugFor(collection[index]) +
+  "?color=" +
+  encodeURIComponent(tone);
 export const edits: Record<string, number[]> = {
-  men: [9, 5, 1, 0, 7, 3, 8],
-  women: [9, 6, 4, 1, 2, 8, 3],
+  men: [11, 12, 9, 5, 1, 0, 7, 3, 8],
+  women: [10, 13, 11, 12, 9, 6, 4, 1, 2, 8, 3],
   off: [3, 7, 8, 1],
 };
