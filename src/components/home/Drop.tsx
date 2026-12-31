@@ -1,6 +1,8 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import FieldShowcase, { featured } from "./FieldShowcase";
+import { Cormorant_Garamond, DM_Sans } from "next/font/google";
 import Curtain from "./Curtain";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -17,15 +19,29 @@ import "./drop.css";
 
 import {
   collection,
+  edits,
   colors,
   price,
   photo,
   productUrl,
   type Tone,
 } from "./collection";
+import { beginProductTransition } from "./product-transition";
 import Catalog from "./Catalog";
 import { useRouter } from "next/navigation";
 type Line = { index: number; tone: Tone; size: string };
+const display = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: "500",
+  style: ["normal", "italic"],
+  variable: "--field-display",
+  display: "swap",
+});
+const textFace = DM_Sans({
+  subsets: ["latin"],
+  variable: "--field-text",
+  display: "swap",
+});
 const outfit = [1, 4];
 const help = [
   [
@@ -59,7 +75,13 @@ export default function Drop({
   initialSearch?: string;
 }) {
   const router = useRouter();
-  const [tones, setTones] = useState(collection.map((p) => p.tones[0]));
+  const [tones, setTones] = useState(() =>
+    collection.map((p, i) =>
+      i === product && p.tones.includes(initialTone as Tone)
+        ? (initialTone as Tone)
+        : p.tones[0],
+    ),
+  );
   const [panel, setPanel] = useState("");
   const [chosen, choose] = useState(0);
   const [size, setSize] = useState("");
@@ -74,7 +96,11 @@ export default function Drop({
     if (shop) return;
     let stopped = false;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const files = ["atelier", "look", ...outfit.map((i) => collection[i].id)];
+    const files = [
+      "atelier",
+      "look",
+      ...[...outfit, ...featured].map((i) => collection[i].id),
+    ];
     let count = 0;
     const assets = files.map((name) => {
       const image = new Image();
@@ -179,6 +205,12 @@ export default function Drop({
   function openProduct(i: number) {
     if (!standalone) {
       setPanel("");
+      const source = document.querySelector<HTMLImageElement>(
+        panel
+          ? `dialog [data-product="${i}"] img`
+          : `:is(.match,.fieldPiece)[data-product="${i}"] img`,
+      );
+      beginProductTransition(collection[i].id, source);
       router.push(productUrl(i, tones[i]));
       return;
     }
@@ -235,9 +267,9 @@ export default function Drop({
     panel === "Saved"
       ? saved
       : panel === "Men"
-        ? [1, 0, 2, 3]
+        ? edits.men
         : panel === "Women"
-          ? [1, 4, 3, 2]
+          ? edits.women
           : panel === "Off Duty"
             ? [3, 1]
             : collection
@@ -248,7 +280,12 @@ export default function Drop({
                     .includes(query.trim().toLowerCase()),
                 );
   const row = (i: number) => (
-    <button key={i} className="dropRow" onClick={() => openProduct(i)}>
+    <button
+      key={i}
+      className="dropRow"
+      data-product={i}
+      onClick={() => openProduct(i)}
+    >
       <Garment index={i} tone={tones[i]} />
       <span>
         {collection[i].name}
@@ -295,7 +332,11 @@ export default function Drop({
   return (
     <>
       {!dismissed && <Curtain progress={progress} />}
-      <main aria-busy={!revealed} className="drop" id="top">
+      <main
+        aria-busy={!revealed}
+        className={`drop ${display.variable} ${textFace.variable}`}
+        id="top"
+      >
         {shop ? (
           <>
             {header}
@@ -356,10 +397,15 @@ export default function Drop({
                   </Link>
                 )}
               </div>
-              <a className="lookLink" href="#look">
-                Shop the look ↓
+              <a className="lookLink" href="#featured">
+                Discover the pieces ↓
               </a>
             </section>
+            <FieldShowcase
+              tones={tones}
+              open={openProduct}
+              swatches={swatches}
+            />
             <section className="outfit" id="look" aria-label="Shop the look">
               <div className="portrait">
                 <img
@@ -390,7 +436,7 @@ export default function Drop({
                 </button>
               </div>
               {outfit.map((i, n) => (
-                <article className={"match match" + n} key={i}>
+                <article data-product={i} className={"match match" + n} key={i}>
                   <button className="matchImage" onClick={() => openProduct(i)}>
                     <Garment index={i} tone={tones[i]} />
                   </button>

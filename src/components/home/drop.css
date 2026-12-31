@@ -10,7 +10,7 @@ body:has(.drop dialog[open]) {
   background: var(--paper);
   color: #241f19;
   font:
-    400 clamp(14px, 1.12vw, 20px) / 1.3 Arial,
+    400 clamp(14px, 1.12vw, 20px) / 1.45 var(--field-text),
     sans-serif;
   overflow: clip;
 }
@@ -45,10 +45,10 @@ body:has(.drop dialog[open]) {
 }
 .drop :is(h1, h2, h3, .logo) {
   font:
-    400 3.3vw/1.05 Georgia,
+    500 3.3vw/1.02 var(--field-display),
     "Times New Roman",
     serif;
-  letter-spacing: -0.036em;
+  letter-spacing: -0.031em;
 }
 .drop .logo {
   font-size: clamp(22px, 2.2vw, 42px);
@@ -92,7 +92,7 @@ body:has(.drop dialog[open]) {
   display: none;
 }
 .drop .campaign {
-  height: clamp(420px, 43vw, 78vh);
+  height: clamp(480px, 55vw, 86svh);
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -120,7 +120,7 @@ body:has(.drop dialog[open]) {
   text-transform: uppercase;
 }
 .drop .headline h1 {
-  font-size: clamp(54px, 6.4vw, 120px);
+  font-size: clamp(60px, 7.4vw, 148px);
   margin: 0.23em 0 0.46em;
 }
 .drop em {
@@ -287,10 +287,10 @@ body:has(.drop dialog[open]) {
 }
 @media (max-width: 720px) {
   .drop .campaign {
-    height: clamp(425px, 112vw, 570px);
+    height: clamp(480px, 74svh, 790px);
   }
   .drop .heroPhoto {
-    object-position: 77% center;
+    object-position: 74% center;
   }
   .drop .campaign:after {
     content: "";
@@ -306,7 +306,7 @@ body:has(.drop dialog[open]) {
     translate: none;
   }
   .drop .headline h1 {
-    font-size: clamp(38px, 11vw, 62px);
+    font-size: clamp(46px, 12vw, 75px);
   }
   .drop .lookLink {
     display: none;
@@ -576,5 +576,55 @@ body:has(.drop dialog[open]) {
     animation: none !important;
     transition: none !important;
     transform: none !important;
+  }
+}
+
+.drop :is(.headline, .story, .match) small,
+.drop .lookLink,
+.drop .fieldStage small {
+  font-weight: 500;
+  letter-spacing: 0.16em;
+}
+.drop button,
+.drop a,
+.drop select,
+.drop input {
+  font-family: inherit;
+}
+.drop .headline .under {
+  font-size: clamp(14px, 1.1vw, 21px);
+}
+.drop .story p {
+  line-height: 1.7;
+}
+.drop .fieldStage .fieldIntro h2 em,
+.drop .headline h1 em {
+  font-weight: 500;
+}
+.drop .outfit {
+  margin-block: 6vw;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .drop .portrait {
+      animation: portraitReveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 78%;
+    }
+    .drop .match {
+      animation: dropRise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+@keyframes portraitReveal {
+  from {
+    clip-path: inset(8% 4%);
+    transform: perspective(1000px) rotateX(9deg);
+  }
+  to {
+    clip-path: inset(0);
+    transform: perspective(1000px) rotateX(0);
   }
 }

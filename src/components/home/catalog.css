@@ -5,30 +5,42 @@
   padding: 0 var(--pad) 7vw;
   min-height: 85vh;
 }
-.drop .catalogue h1 {
-  position: static;
-  transform: none;
-  text-align: left;
-  font-size: clamp(44px, 8vw, 162px);
-  animation: dropIn 0.55s ease-out;
-}
 .catalogue small,
 .catalogue .crumb {
-  font-size: clamp(11px, 0.85vw, 16px);
-  letter-spacing: 0.09em;
+  font-size: clamp(10px, 0.78vw, 14px);
+  letter-spacing: 0.15em;
   text-transform: uppercase;
 }
 .collectionIntro {
   position: relative;
-  padding: 4vw 0 2.8vw;
+  isolation: isolate;
+  margin: 0 calc(-1 * var(--pad));
+  padding: 3.2vw 6vw;
+  color: #fff9ef;
+  background: #31271e;
+  overflow: hidden;
 }
-.collectionIntro h1 {
-  margin-top: 1.4vw;
+.collectionIntro:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #21180ff5 5%, #302319aa 40%, #1d160d15),
+    url("/drop/fabric.webp") right 43%/76% auto no-repeat;
+  animation: fieldReveal 1.2s ease-out;
+}
+.drop .collectionIntro h1 {
+  font-size: clamp(46px, 5.7vw, 112px);
+  margin-top: 0.18em;
 }
 .collectionIntro > span {
   position: absolute;
   bottom: 3vw;
-  right: 0;
+  right: var(--pad);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 6px #21180f;
 }
 .browseBar,
 .browseBar > div,
@@ -42,15 +54,15 @@
   justify-content: space-between;
 }
 .browseBar {
-  border-block: 1px solid #19191042;
+  border-bottom: 1px solid #3424193b;
   gap: 1rem;
   flex-wrap: wrap;
-  font-size: clamp(13px, 1.1vw, 18px);
-  padding: 14px 0;
+  font-size: clamp(13px, 1vw, 18px);
+  padding: 20px 0;
 }
 .browseBar > div,
 .resetLine {
-  gap: 1.8vw;
+  gap: 1.35vw;
 }
 .browseBar label {
   gap: 6px;
@@ -89,17 +101,17 @@
 .drop .pieces {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4vw 2.5vw;
+  gap: 4vw 3.6vw;
   margin-top: 3vw;
 }
 .pieces article {
   position: relative;
-  animation: dropIn 0.45s ease-out;
+  animation: fieldRise 0.65s ease-out backwards;
 }
 .pieces .cutout {
   display: block;
-  aspect-ratio: 1.08;
-  padding: 4% 8% 6%;
+  aspect-ratio: 1.12;
+  padding: 2% 8% 5%;
   perspective: 900px;
 }
 .pieces .cutout:hover img {
@@ -115,19 +127,27 @@
 .pieces .caption {
   gap: 4px;
   flex-wrap: wrap;
-  font-size: clamp(14px, 1.25vw, 24px);
+  font-size: clamp(14px, 1.07vw, 20px);
+  border-top: 1px solid #34241925;
+  padding-top: 1em;
 }
 .pieces .caption span {
   font-weight: 400;
+}
+.drop .pieces .caption a {
+  font:
+    500 clamp(23px, 1.95vw, 38px) / 1.05 var(--field-display),
+    serif;
+  letter-spacing: -0.025em;
 }
 .pieces .caption a:hover {
   text-decoration: underline;
 }
 .drop .pieces .tones {
-  margin: 4px 0;
+  margin: 5px 0 0 -6px;
 }
 .drop .pieces .tones span {
-  width: clamp(16px, 1.45vw, 25px);
+  width: clamp(14px, 1.1vw, 20px);
 }
 .drop .pieces .tones button {
   padding: 7px;
@@ -138,6 +158,7 @@
 }
 .crumb {
   padding: 2vw 0;
+  color: #695c4c;
 }
 .drop .crumb a {
   opacity: 0.65;
@@ -145,16 +166,16 @@
 }
 .detailSheet {
   display: grid;
-  grid-template-columns: 56% 38%;
-  gap: 4%;
+  grid-template-columns: 55% 37%;
+  gap: 5%;
   align-items: start;
   margin-bottom: 6vw;
 }
 .drop .specs {
-  padding-top: 2vw;
+  padding-top: 1.2vw;
 }
 .drop .specs h1 {
-  font-size: clamp(38px, 4.65vw, 106px);
+  font-size: clamp(42px, 4.25vw, 90px);
   margin: 0.3em 0;
 }
 .drop .specs p {
@@ -163,22 +184,30 @@
   margin: 1em 0 1.6em;
 }
 .drop .specs .piecePrice {
-  font-size: 1.35em;
+  font-size: 1.18em;
   margin: 0.5em 0;
-  font-weight: 600;
+  font-weight: 400;
+}
+.drop .specs strong {
+  font-weight: 400;
+  letter-spacing: 0.025em;
+}
+.drop .specs strong span {
+  color: #766958;
+  margin-left: 0.6em;
 }
 .drop .specs .tones {
   margin: 0.6em 0 1.45em;
 }
 .drop .specs .tones span {
-  width: 28px;
+  width: 24px;
 }
 .drop .specs .sizes {
   margin: 1em 0;
 }
 .drop .specs .sizes button[aria-pressed="true"] {
   color: white;
-  background: #141411;
+  background: #33281f;
 }
 .buy {
   gap: 10px;
@@ -198,7 +227,7 @@
   padding-top: 4vw;
 }
 .drop .pair h2 {
-  font-size: 4vw;
+  font-size: 3.2vw;
 }
 .drop [data-base="Sand"][data-tone="Stone"] {
   filter: grayscale(1) brightness(0.8);
@@ -217,18 +246,26 @@
     display: none;
   }
   .collectionIntro {
-    padding: 9vw 0 6vw;
-  }
-  .collectionIntro h1 {
-    margin-top: 12px;
+    padding: 30px var(--pad);
   }
   .collectionIntro > span {
-    bottom: 7vw;
+    bottom: 32px;
     font-size: 12px;
+  }
+  .drop .collectionIntro h1 {
+    font-size: clamp(32px, 9vw, 56px);
   }
   .browseBar > div {
     width: 100%;
-    gap: 4px;
+    gap: 12px;
+  }
+  .browseBar > div:first-child {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 12px 18px;
+  }
+  .browseBar {
+    padding-block: 16px;
   }
   .browseBar > div + div {
     display: grid;
@@ -255,6 +292,9 @@
     margin-top: 28px;
     padding: 1% 3% 8%;
     aspect-ratio: 0.91;
+  }
+  .drop .pieces .caption a {
+    font-size: clamp(19px, 5.2vw, 26px);
   }
   .pieces .caption {
     display: grid;
@@ -380,5 +420,167 @@
   }
   .colourOrbit:after {
     bottom: 10%;
+  }
+}
+
+.drop .specs .sizes button,
+.drop .buy .wish {
+  border-color: #38271850;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.drop .specs .sizes button:hover {
+  border-color: #33281f;
+}
+.drop .buy .blackBtn {
+  background: #32251d;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.drop .buy .blackBtn:disabled {
+  opacity: 0.72;
+}
+.drop .catalogue .under {
+  font-size: 0.9em;
+}
+.drop .specs .caption {
+  align-items: baseline;
+}
+.drop .specs .tones {
+  margin-left: -4px;
+}
+.specs p:not(.piecePrice) {
+  color: #534b43;
+  max-width: 52ch;
+}
+.drop .pieces .wish svg {
+  stroke-width: 1.3;
+}
+.drop .pieces article:nth-child(3n + 2) {
+  animation-delay: 0.07s;
+}
+.drop .pieces article:nth-child(3n) {
+  animation-delay: 0.14s;
+}
+.drop [data-base="Espresso"][data-tone="Stone"] {
+  filter: grayscale(1) brightness(2.6) contrast(0.6);
+}
+.drop :is([data-base="Ivory"], [data-base="Champagne"])[data-tone="Black"] {
+  filter: grayscale(1) brightness(0.32) contrast(1.2);
+}
+.drop :is([data-base="Ivory"], [data-base="Champagne"])[data-tone="Stone"] {
+  filter: grayscale(1) brightness(0.74);
+}
+.drop .autoColour {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.timeTrack {
+  display: block;
+  width: clamp(48px, 6vw, 105px);
+  height: 2px;
+  background: #d9cfc2;
+}
+.timeTrack span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #483627;
+  transform-origin: left;
+  animation: fieldTimer 5s linear forwards;
+}
+@keyframes fieldTimer {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes fieldReveal {
+  from {
+    transform: scale(1.045);
+  }
+}
+@keyframes fieldRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes fieldOpen {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(16px);
+  }
+}
+.productTransit {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  pointer-events: none;
+  background: #f8f5ef;
+  animation: fieldVeil 0.2s ease-out;
+}
+@keyframes fieldVeil {
+  from {
+    background-color: transparent;
+  }
+}
+.drop .specs > * {
+  animation: fieldRise 0.65s 0.18s cubic-bezier(0.22, 0.7, 0.26, 1) backwards;
+}
+.drop .specs h1 {
+  animation-delay: 0.24s;
+}
+.drop .specs .piecePrice {
+  animation-delay: 0.3s;
+}
+.drop .specs .buy {
+  animation-delay: 0.38s;
+}
+.drop .detailSheet .colourOrbit {
+  animation: fieldOpen 0.68s cubic-bezier(0.24, 0.78, 0.27, 1);
+}
+body:has(.productTransit) .drop .detailSheet .colourOrbit,
+.drop .detailSheet .colourOrbit[data-arrived] {
+  animation: none;
+}
+.drop .orbitControls {
+  animation: fieldRise 0.5s 0.38s ease-out backwards;
+  border-top: 1px solid #392e2224;
+  padding-top: 8px;
+}
+@media (max-width: 1050px) {
+  .browseBar > div:first-child {
+    flex-wrap: wrap;
+    gap: 14px 18px;
+  }
+  .browseBar > div + div {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 720px) {
+  .drop .specs h1 {
+    font-size: clamp(36px, 10vw, 56px);
+  }
+  .drop .specs .piecePrice {
+    font-size: 16px;
+  }
+  .drop .specs p {
+    margin: 0.75em 0 1.4em;
+  }
+  .drop .specs .sizes {
+    gap: 7px;
+  }
+  .drop .orbitControls {
+    padding-top: 0;
+  }
+  .drop .catalogue .crumb {
+    font-size: 10px;
+    letter-spacing: 0.085em;
   }
 }
