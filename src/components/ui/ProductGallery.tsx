@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 interface ProductGalleryProps {
   images: string[];
@@ -21,22 +21,28 @@ export default function ProductGallery({
   badge,
   priority = false,
 }: ProductGalleryProps) {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [position, setPosition] = useState({ color: selectedColor, index: 0, direction: 0 });
+  const reducedMotion = useReducedMotion();
   const [isZoomed, setIsZoomed] = useState(false);
   const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
-  const [direction, setDirection] = useState(0);
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
   const isDragging = useRef(false);
 
   const validImages = images.filter(Boolean);
   const total = validImages.length;
+  // Keep the same view across colours when available, otherwise return to the front.
+  const currentIndex = position.index < total ? position.index : 0;
+  if (position.color !== selectedColor || position.index !== currentIndex) {
+    setPosition({ color: selectedColor, index: currentIndex, direction: 0 });
+    setIsZoomed(false);
+  }
+  const direction = reducedMotion ? 0 : position.direction;
 
   const goTo = useCallback((index: number, dir = 0) => {
-    setDirection(dir);
-    setCurrentIndex(index);
+    setPosition({ color: selectedColor, index, direction: dir });
     setIsZoomed(false);
-  }, []);
+  }, [selectedColor]);
 
   const goPrev = useCallback(() => {
     const newIndex = currentIndex === 0 ? total - 1 : currentIndex - 1;
@@ -90,7 +96,7 @@ export default function ProductGallery({
 
   const variants = {
     enter: (dir: number) => ({
-      x: dir > 0 ? "100%" : "-100%",
+      x: dir === 0 ? "0%" : dir > 0 ? "100%" : "-100%",
       opacity: 0,
     }),
     center: {
@@ -98,7 +104,7 @@ export default function ProductGallery({
       opacity: 1,
     },
     exit: (dir: number) => ({
-      x: dir > 0 ? "-100%" : "100%",
+      x: dir === 0 ? "0%" : dir > 0 ? "-100%" : "100%",
       opacity: 0,
     }),
   };
@@ -132,10 +138,8 @@ export default function ProductGallery({
           position: "relative",
           width: "100%",
           aspectRatio: "4 / 5",
-          borderRadius: 12,
           overflow: "hidden",
-          background: "#111",
-          border: "1px solid #1F1F1F",
+          touchAction: "pan-y pinch-zoom",
           cursor: isZoomed ? "zoom-out" : "zoom-in",
           userSelect: "none",
           WebkitUserSelect: "none",
@@ -149,7 +153,7 @@ export default function ProductGallery({
       >
         <AnimatePresence initial={false} custom={direction} mode="popLayout">
           <motion.div
-            key={currentIndex}
+            key={validImages[currentIndex]}
             custom={direction}
             variants={variants}
             initial="enter"
@@ -157,7 +161,7 @@ export default function ProductGallery({
             exit="exit"
             transition={{
               x: { type: "spring", stiffness: 300, damping: 30 },
-              opacity: { duration: 0.15 },
+              opacity: { duration: reducedMotion ? 0 : direction ? 0.15 : 0.4 },
             }}
             style={{
               position: "absolute",
@@ -174,11 +178,11 @@ export default function ProductGallery({
               priority={priority}
               sizes="(max-width: 768px) 92vw, (max-width: 1280px) 52vw, 40vw"
               style={{
-                objectFit: "cover",
-                objectPosition: "center top",
+                objectFit: "contain",
+                objectPosition: "center",
                 transform: isZoomed ? "scale(2)" : "scale(1)",
                 transformOrigin: isZoomed ? `${zoomPos.x}% ${zoomPos.y}%` : "center",
-                transition: isZoomed ? "transform 0s" : "transform 0.3s ease",
+                transition: isZoomed || reducedMotion ? "none" : "transform 0.3s ease",
               }}
             />
           </motion.div>
@@ -387,8 +391,8 @@ export default function ProductGallery({
                   fill
                   sizes="64px"
                   style={{
-                    objectFit: "cover",
-                    objectPosition: "center top",
+                    objectFit: "contain",
+                    objectPosition: "center",
                     display: "block",
                   }}
                 />
