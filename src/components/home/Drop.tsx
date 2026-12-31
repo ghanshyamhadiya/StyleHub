@@ -1,12 +1,13 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import Construction from "./Construction";
+import FieldShowcase, { featured } from "./FieldShowcase";
+import { Cormorant_Garamond, DM_Sans } from "next/font/google";
 import Curtain from "./Curtain";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft,
-  ArrowRight,
   ArrowUpRight,
   Heart,
   Search,
@@ -19,20 +20,30 @@ import "./drop.css";
 
 import {
   collection,
+  edits,
   colors,
   price,
   photo,
   productUrl,
   type Tone,
 } from "./collection";
+import { beginProductTransition } from "./product-transition";
 import Catalog from "./Catalog";
 import { useRouter } from "next/navigation";
 type Line = { index: number; tone: Tone; size: string };
-const campaigns = [
-  ["hero", "NEW", "SEASON"],
-  ["off", "OFF", "DUTY"],
-  ["fabric", "THE", "DETAILS"],
-];
+const display = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: "500",
+  style: ["normal", "italic"],
+  variable: "--field-display",
+  display: "swap",
+});
+const textFace = DM_Sans({
+  subsets: ["latin"],
+  variable: "--field-text",
+  display: "swap",
+});
+const outfit = [1, 4];
 const help = [
   [
     "How do I choose a fit?",
@@ -40,11 +51,11 @@ const help = [
   ],
   [
     "What will delivery cost?",
-    "Enter your address at checkout to see the shipping charge and total before placing an order.",
+    "This collection is a preview. Delivery costs will be shown at checkout when ordering opens.",
   ],
   [
     "Where can I track or return an order?",
-    "Open your order history and select an order to see its status. Eligible items have a return request option in the order details.",
+    "For existing orders, open your order history to track delivery or request a return on eligible items. Preview pieces cannot be ordered.",
   ],
 ];
 
@@ -65,9 +76,13 @@ export default function Drop({
   initialSearch?: string;
 }) {
   const router = useRouter();
-  const [slide, setSlide] = useState(0);
-  const [active, setActive] = useState(0);
-  const [tones, setTones] = useState(collection.map((p) => p.tones[0]));
+  const [tones, setTones] = useState(() =>
+    collection.map((p, i) =>
+      i === product && p.tones.includes(initialTone as Tone)
+        ? (initialTone as Tone)
+        : p.tones[0],
+    ),
+  );
   const [panel, setPanel] = useState("");
   const [chosen, choose] = useState(0);
   const [size, setSize] = useState("");
@@ -83,13 +98,10 @@ export default function Drop({
     let stopped = false;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const files = [
-      "hero",
-      "men",
-      "women",
-      "off",
+      "atelier",
+      "stripe",
       "look",
-      "fabric",
-      ...collection.map((p) => p.id),
+      ...[...outfit, ...featured].map((i) => collection[i].id),
     ];
     let count = 0;
     const assets = files.map((name) => {
@@ -129,10 +141,7 @@ export default function Drop({
   const [ready, setReady] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const hero = useRef<HTMLElement>(null);
-  const touch = useRef(0);
-  const current = collection[active];
   const selected = collection[chosen];
-  const campaign = campaigns[slide];
 
   useEffect(() => {
     const load = requestAnimationFrame(() => {
@@ -195,18 +204,25 @@ export default function Drop({
     } else d.close();
   }, [panel]);
 
-  function openProduct(i: number) {
+  function openProduct(i: number, previewImage?: HTMLImageElement) {
     if (!standalone) {
       setPanel("");
-      router.push(productUrl(i, tones[i]));
+      const source =
+        previewImage ??
+        document.querySelector<HTMLImageElement>(
+          panel
+            ? `dialog [data-product="${i}"] img`
+            : `:is(.match,.fieldPiece)[data-product="${i}"] img`,
+        );
+      beginProductTransition(collection[i].id, source);
+      router.push(
+        productUrl(i, previewImage ? collection[i].tones[0] : tones[i]),
+      );
       return;
     }
     choose(i);
     setSize("");
     setPanel("Product");
-  }
-  function move(step: number) {
-    setActive((a) => (a + step + 4) % 4);
   }
   function chooseTone(i: number, c: Tone) {
     setTones((prev) => prev.map((t, j) => (i === j ? c : t)));
@@ -229,7 +245,7 @@ export default function Drop({
             aria-pressed={tones[i] === c}
             onClick={() => chooseTone(i, c)}
           >
-            <span style={{ backgroundColor: colors[c] }} />
+            <span style={{ background: colors[c] }} />
           </button>
         ))}
       </div>
@@ -238,11 +254,18 @@ export default function Drop({
   const nav = (
     <>
       {standalone ? (
-        <a href="#arrivals">Shop</a>
+        <>
+          <button onClick={() => setPanel("All products")}>Shop</button>
+          <button onClick={() => setPanel("Men")}>Men</button>
+          <button onClick={() => setPanel("Women")}>Women</button>
+        </>
       ) : (
-        <Link href="/products">Shop</Link>
+        <>
+          <Link href="/products">Shop</Link>
+          <Link href="/products?gender=men">Men</Link>
+          <Link href="/products?gender=women">Women</Link>
+        </>
       )}
-      <a href={shop ? "/#collections" : "#collections"}>Collections</a>
       <a href={shop ? "/#about" : "#about"}>About</a>
     </>
   );
@@ -250,9 +273,9 @@ export default function Drop({
     panel === "Saved"
       ? saved
       : panel === "Men"
-        ? [1, 0, 2, 3]
+        ? edits.men
         : panel === "Women"
-          ? [1, 4, 3, 2]
+          ? edits.women
           : panel === "Off Duty"
             ? [3, 1]
             : collection
@@ -263,7 +286,12 @@ export default function Drop({
                     .includes(query.trim().toLowerCase()),
                 );
   const row = (i: number) => (
-    <button key={i} className="dropRow" onClick={() => openProduct(i)}>
+    <button
+      key={i}
+      className="dropRow"
+      data-product={i}
+      onClick={() => openProduct(i)}
+    >
       <Garment index={i} tone={tones[i]} />
       <span>
         {collection[i].name}
@@ -310,7 +338,11 @@ export default function Drop({
   return (
     <>
       {!dismissed && <Curtain progress={progress} />}
-      <main aria-busy={!revealed} className="drop" id="top">
+      <main
+        aria-busy={!revealed}
+        className={`drop ${display.variable} ${textFace.variable}`}
+        id="top"
+      >
         {shop ? (
           <>
             {header}
@@ -345,225 +377,109 @@ export default function Drop({
           </>
         ) : (
           <>
-            <section className={"campaign scene" + slide} ref={hero}>
-              <div className="heroPhoto" key={slide}>
-                <img
-                  src={photo(campaign[0])}
-                  alt="StyleHub streetwear campaign"
-                  fetchPriority="high"
-                />
-                {!slide && (
-                  <>
-                    <h1>STYLEHUB</h1>
-                    <img className="overlap" src={photo("hero")} alt="" />
-                  </>
+            {header}
+            <section className="campaign" ref={hero}>
+              <img
+                className="heroPhoto"
+                src={photo("atelier")}
+                alt="Olive field jacket layered over a cream knit polo"
+                fetchPriority="high"
+              />
+              <div className="headline">
+                <small>Collection N° 01</small>
+                <h1>The Field Edit</h1>
+                {standalone ? (
+                  <button
+                    className="under"
+                    onClick={() => setPanel("All products")}
+                  >
+                    Explore the collection <ArrowUpRight />
+                  </button>
+                ) : (
+                  <Link className="under" href="/products">
+                    Explore the collection <ArrowUpRight />
+                  </Link>
                 )}
               </div>
-              {header}
-              <div className="headline" key={campaign[1]}>
-                <h2>
-                  {campaign[1]}
-                  <br />
-                  {campaign[2]}
-                </h2>
-                <a
-                  className="blackBtn"
-                  href={["#essentials", "#off", "#about"][slide]}
-                >
-                  {" "}
-                  {
-                    ["Shop the drop", "Explore collection", "What we do"][slide]
-                  }{" "}
-                  <ArrowUpRight />
-                </a>
-              </div>
-              <button
-                className="counter"
-                aria-label="Next campaign"
-                onClick={() => setSlide((slide + 1) % 3)}
-              >
-                0{slide + 1} / 03 <ArrowRight />
-              </button>
+              <a className="lookLink" href="#featured">
+                Discover the pieces ↓
+              </a>
             </section>
-
-            <section className="showcase" id="essentials">
-              <div>
-                <b>0{active + 1} / 04</b>
-                <h2>
-                  The
-                  <br />
-                  Essentials
-                </h2>
-              </div>
-              <div
-                className="stage"
-                onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
-                onTouchEnd={(e) => {
-                  const dx = e.changedTouches[0].clientX - touch.current;
-                  if (Math.abs(dx) > 50) move(dx < 0 ? 1 : -1);
-                }}
-                onPointerMove={(e) => {
-                  const el = e.currentTarget,
-                    r = el.getBoundingClientRect();
-                  el.style.setProperty(
-                    "--yaw",
-                    ((e.clientX - r.left) / r.width - 0.5) * 32 + "deg",
-                  );
-                  el.style.setProperty(
-                    "--pitch",
-                    (0.5 - (e.clientY - r.top) / r.height) * 20 + "deg",
-                  );
-                }}
-                onPointerLeave={(e) => {
-                  e.currentTarget.style.removeProperty("--yaw");
-                  e.currentTarget.style.removeProperty("--pitch");
-                }}
-              >
-                <button
-                  className="tilt"
-                  key={active}
-                  onClick={() => openProduct(active)}
-                >
-                  <Garment index={active} tone={tones[active]} />
-                </button>
-              </div>
-              <div className="description" aria-live="polite">
-                <h3>{current.name}</h3>
-                <p>{price(current.price)}</p>
-                {swatches(active)}
-                <button className="under" onClick={() => openProduct(active)}>
-                  Shop now <ArrowUpRight />
-                </button>
-              </div>
-              <div className="track">
-                <button aria-label="Previous product" onClick={() => move(-1)}>
-                  <ArrowLeft />
-                </button>
-                {[0, 1, 2, 3].map((i) => (
-                  <button
-                    key={i}
-                    aria-label={collection[i].name}
-                    aria-pressed={i === active}
-                    onClick={() => setActive(i)}
-                  />
-                ))}
-                <button aria-label="Next product" onClick={() => move(1)}>
-                  <ArrowRight />
-                </button>
-              </div>
-            </section>
-            <section id="collections" className="split">
-              {["Men", "Women"].map((g) => (
-                <button
-                  key={g}
-                  onClick={() =>
-                    standalone
-                      ? setPanel(g)
-                      : router.push("/products?gender=" + g.toLowerCase())
-                  }
-                >
-                  <img loading="eager" src={photo(g.toLowerCase())} alt="" />
-                  <span>
-                    {g} <ArrowUpRight />
-                  </span>
-                </button>
-              ))}
-            </section>
-            <section className="arrivals" id="arrivals">
-              <div>
-                <h2>New arrivals</h2>
-                <button
-                  className="under"
-                  onClick={() => {
-                    search("");
-                    if (standalone) setPanel("All products");
-                    else router.push("/products");
-                  }}
-                >
-                  View all <ArrowUpRight />
-                </button>
-              </div>
-              <div className="rack">
-                {[1, 0, 2, 3].map((i) => (
-                  <article key={i}>
-                    <button onClick={() => openProduct(i)}>
-                      <Garment index={i} tone={tones[i]} />
-                    </button>
-                    {swatches(i)}
-                    <button onClick={() => openProduct(i)}>
-                      {collection[i].name}
-                      <br />
-                      {price(collection[i].price)}
-                    </button>
-                  </article>
-                ))}
-              </div>
-            </section>
-            <section id="off" className="off">
-              <img
-                loading="eager"
-                src={photo("off")}
-                alt="Off Duty collection in black"
-              />
-              <div>
-                <h2>
-                  Off
-                  <br />
-                  Duty
-                </h2>
-                <button
-                  className="under"
-                  onClick={() =>
-                    standalone
-                      ? setPanel("Off Duty")
-                      : router.push("/products?edit=off")
-                  }
-                >
-                  Explore collection <ArrowUpRight />
-                </button>
-              </div>
-            </section>
-            <section className="split look">
-              <div>
+            <FieldShowcase
+              tones={tones}
+              open={openProduct}
+              swatches={swatches}
+            />
+            <section className="outfit" id="look" aria-label="Shop the look">
+              <div className="portrait">
                 <img
-                  loading="eager"
                   src={photo("look")}
-                  alt="Boxy tee styled with cargo pants"
+                  alt="A washed black tee worn with sand cargo pants"
                 />
-                {[1, 4].map((i) => (
+                {outfit.map((i, n) => (
                   <button
-                    className="hotspot"
                     key={i}
-                    aria-label={"Shop " + collection[i].name}
+                    className={"pin pin" + n}
+                    aria-label={"View " + collection[i].name}
                     onClick={() => openProduct(i)}
-                  />
+                  >
+                    <span>0{n + 1}</span>
+                  </button>
                 ))}
               </div>
-              <div>
+              <div className="lookTitle">
                 <h2>Shop the look</h2>
-                {row(1)}
-                {row(4)}
                 <button
-                  className="blackBtn"
+                  className="under"
                   onClick={() => {
                     setSize("");
                     setPanel("Shop the look");
                   }}
                 >
-                  Add look to bag
+                  Add both <Plus />
                 </button>
               </div>
+              {outfit.map((i, n) => (
+                <article data-product={i} className={"match match" + n} key={i}>
+                  <button className="matchImage" onClick={() => openProduct(i)}>
+                    <Garment index={i} tone={tones[i]} />
+                  </button>
+                  <div>
+                    <small>
+                      0{n + 1} &nbsp; / &nbsp; {tones[i]}
+                    </small>
+                    <h3>
+                      <button onClick={() => openProduct(i)}>
+                        {collection[i].name} <ArrowUpRight />
+                      </button>
+                    </h3>
+                    <p>{price(collection[i].price)}</p>
+                    {swatches(i)}
+                  </div>
+                </article>
+              ))}
             </section>
-            <section className="split story" id="about">
+            <Construction
+              open={(index, image) => {
+                chooseTone(index, collection[index].tones[0]);
+                openProduct(index, image);
+              }}
+            />
+            <section className="story" id="about">
               <div>
                 <small>About StyleHub</small>
-                <h2>What we do</h2>
+                <h2>
+                  Everyday pieces,
+                  <br />
+                  <em>considered together.</em>
+                </h2>
                 <p>
-                  We put together streetwear for everyday life. A boxy tee,
-                  roomy cargos and a jacket that works with both. Start with one
-                  piece, try a different colour and see how the whole look comes
-                  together.
+                  We put together small collections around relaxed cuts and
+                  earthy colours, so the same pieces work together across
+                  seasons.
                 </p>
+              </div>
+              <div>
                 {help.map(([q, a], i) => (
                   <details key={q}>
                     <summary>{q}</summary>
@@ -578,11 +494,6 @@ export default function Drop({
                   </details>
                 ))}
               </div>
-              <img
-                loading="eager"
-                src={photo("fabric")}
-                alt="Close-up of the utility pocket and stitching"
-              />
             </section>
           </>
         )}
@@ -613,7 +524,7 @@ export default function Drop({
             </button>
           </div>
           {panel === "Menu" ? (
-            <nav onClick={() => setPanel("")}>{nav}</nav>
+            <nav onClickCapture={() => setPanel("")}>{nav}</nav>
           ) : panel === "Bag" ? (
             <>
               {!bag.length && <p>Your bag is empty.</p>}

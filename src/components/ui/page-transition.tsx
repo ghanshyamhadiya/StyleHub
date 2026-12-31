@@ -6,6 +6,10 @@ import { usePathname } from "next/navigation";
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
+  // The shop animates the selected garment independently of the route shell.
+  if (pathname === "/products" || pathname?.startsWith("/products/drop-"))
+    return <>{children}</>;
+
   return (
     <AnimatePresence mode="wait">
       <motion.div

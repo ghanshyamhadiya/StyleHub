@@ -8,19 +8,21 @@ export default function Garment({
   tone: Tone;
 }) {
   const item = collection[index];
+  const striped = item.id === "shirt" && tone === "Blue Stripe";
+  const base = item.id === "shirt" && !striped ? "Ivory" : item.tones[0];
   return (
     <img
       className="garment"
-      data-base={item.tones[0]}
+      data-base={base}
       data-tone={
-        item.id === "classic"
-          ? "Original"
-          : tone === item.tones[0]
-            ? "Original"
-            : tone
+        item.id === "classic" ? "Original" : tone === base ? "Original" : tone
       }
       src={photo(
-        item.id === "classic" && tone !== "Red" ? tone.toLowerCase() : item.id,
+        striped
+          ? "stripe"
+          : item.id === "classic" && tone !== "Red"
+            ? tone.toLowerCase()
+            : item.id,
       )}
       alt={tone + " " + item.name}
       draggable={false}

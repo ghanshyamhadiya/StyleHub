@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import {
+  useState,
+  useRef,
+  useEffect,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { ArrowUpRight, Heart, Search, X } from "lucide-react";
 import {
   collection,
@@ -12,6 +18,11 @@ import {
   price,
   type Tone,
 } from "./collection";
+import {
+  beginProductTransition,
+  finishProductTransition,
+} from "./product-transition";
+import { ProductStudy } from "./Construction";
 import ColorCarousel from "./ColorCarousel";
 import Garment from "./Garment";
 import "./catalog.css";
@@ -28,8 +39,18 @@ type Props = {
   toggle: (i: number) => void;
   add: (i: number, size: string) => void;
 };
-const groups = ["All", "Tops", "Bottoms", "Layers", "Accessories"];
-const all = [9, 5, 0, 6, 1, 4, 2, 8, 3, 7];
+const groups = [
+  "All",
+  "Dresses",
+  "Shirts",
+  "Pants",
+  "Skirts",
+  "Tops",
+  "Shorts",
+  "Layers",
+  "Accessories",
+];
+const all = [10, 11, 12, 5, 13, 6, 9, 4, 3, 1, 0, 2, 8, 7];
 
 export default function Catalog({
   product,
@@ -49,9 +70,37 @@ export default function Catalog({
   const [term, search] = useState(initialSearch);
   const [size, pick] = useState("");
 
+  const [playing, setPlaying] = useState(true);
   const [guide, showGuide] = useState(false);
   const [range, limit] = useState(0);
   const item = collection[product];
+  const gallery = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const element = gallery.current;
+    if (!element || !item) return;
+    const frame = requestAnimationFrame(() => {
+      const target = element.querySelector<HTMLImageElement>(
+        '[data-slot="centre"] img',
+      );
+      if (target) finishProductTransition(item.id, target);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [item]);
+  function start(event: MouseEvent<HTMLAnchorElement>, id: string) {
+    if (
+      event.button ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.defaultPrevented
+    )
+      return;
+    beginProductTransition(
+      id,
+      event.currentTarget.closest("article")?.querySelector("img"),
+    );
+  }
   function heart(i: number) {
     const active = saved.includes(i);
     return (
@@ -74,11 +123,17 @@ export default function Catalog({
           return (
             <article key={piece.id}>
               {heart(i)}
-              <Link href={href} className="cutout">
+              <Link
+                onClick={(e) => start(e, piece.id)}
+                href={href}
+                className="cutout"
+              >
                 <Garment index={i} tone={tones[i]} />
               </Link>
               <div className="caption">
-                <Link href={href}>{piece.name}</Link>
+                <Link onClick={(e) => start(e, piece.id)} href={href}>
+                  {piece.name}
+                </Link>
                 <span>{price(piece.price)}</span>
               </div>
               {swatches(i)}
@@ -96,7 +151,9 @@ export default function Catalog({
         (group === "All" || group === p.group) &&
         (!range || p.price <= range) &&
         (!color || p.tones.includes(color as Tone)) &&
-        p.name.toLowerCase().includes(term.trim().toLowerCase())
+        (p.name + " " + p.group)
+          .toLowerCase()
+          .includes(term.trim().toLowerCase())
       );
     });
     if (sort)
@@ -107,7 +164,6 @@ export default function Catalog({
       );
     const reset = () => {
       filter("All");
-      order("");
       tint("");
       limit(0);
       search("");
@@ -115,13 +171,15 @@ export default function Catalog({
     return (
       <section className="catalogue">
         <div className="collectionIntro">
-          <small>StyleHub &nbsp; / &nbsp; Collection 01</small>
+          <small>Collection N° 01</small>
           <h1>
             {selection === all
-              ? "Shop all"
+              ? "The Field Edit"
               : edit === "off"
                 ? "Off Duty"
-                : edit}
+                : edit === "men"
+                  ? "Men"
+                  : "Women"}
           </h1>
           <span>
             {shown.length} {shown.length === 1 ? "piece" : "pieces"}
@@ -175,7 +233,7 @@ export default function Catalog({
               onChange={(e) => limit(Number(e.target.value))}
             >
               <option value={0}>Price</option>
-              {[1500, 2000, 2500].map((n) => (
+              {[1500, 2000, 2500, 3000, 4000].map((n) => (
                 <option key={n} value={n}>
                   Up to {price(n)}
                 </option>
@@ -192,11 +250,7 @@ export default function Catalog({
             </select>
           </div>
         </div>
-        {(term ||
-          color ||
-          range > 0 ||
-          group !== "All" ||
-          selection !== all) && (
+        {(term.trim() || color || range > 0 || group !== "All") && (
           <div className="resetLine">
             <button onClick={reset}>
               Clear filters <X />
@@ -216,7 +270,7 @@ export default function Catalog({
       </section>
     );
   }
-  const pants = item.group === "Bottoms",
+  const pants = ["Pants", "Shorts", "Skirts"].includes(item.group),
     cap = item.id === "cap";
   const related = all
     .filter((i) => i !== product)
@@ -229,25 +283,42 @@ export default function Catalog({
   return (
     <div className="catalogue">
       <div className="crumb">
-        <Link href="/products">Shop all</Link> / {item.name}
+        <Link href="/products">Collection</Link> &nbsp; / &nbsp; {item.name}
       </div>
-      <section className="detailSheet">
+      <section id="product-options" className="detailSheet" ref={gallery}>
         <ColorCarousel
           product={product}
           tone={tones[product]}
           select={selectTone}
+          playing={playing}
+          setPlaying={setPlaying}
         />
-        <div className="specs">
-          <small>01 &nbsp; / &nbsp; {item.group}</small>
+        <div
+          className="specs"
+          onClickCapture={() => setPlaying(false)}
+          onFocusCapture={() => setPlaying(false)}
+        >
+          <small>The Field Edit &nbsp; / &nbsp; {item.group}</small>
           <h1>{item.name}</h1>
           <p className="piecePrice">{price(item.price)}</p>
           <p>{item.description}</p>
-          <strong aria-live="polite">Colour · {tones[product]}</strong>
+          <a
+            className="under studyLink"
+            href={"#craft-" + item.id}
+            onClick={() => setPlaying(false)}
+          >
+            Explore in 3D ↓
+          </a>
+          <strong aria-live={playing ? "off" : "polite"}>
+            Colour <span>{tones[product]}</span>
+          </strong>
           {swatches(product)}
           {!cap && (
             <>
               <div className="caption">
-                <strong>Size</strong>
+                <strong>
+                  Size <span>{size}</span>
+                </strong>
                 <button
                   className="under"
                   aria-expanded={guide}
@@ -258,13 +329,21 @@ export default function Catalog({
               </div>
               {guide && (
                 <p className="guide">
-                  Measure around your{" "}
-                  {pants ? "natural waist" : "chest at its widest point"}.
+                  {item.group === "Dresses"
+                    ? "Measure your bust and waist. Compare both with the dress before selecting a size. "
+                    : "Measure around your "}
+                  {item.group === "Dresses"
+                    ? ""
+                    : pants
+                      ? "natural waist. "
+                      : "chest at its widest point. "}
                   Approximate body measurements in cm.
                   <br />
-                  {pants
-                    ? "S 71–76 · M 77–82 · L 83–88 · XL 89–94"
-                    : "S 86–91 · M 92–97 · L 98–103 · XL 104–109"}
+                  {item.group === "Dresses"
+                    ? "Bust / waist · S 84 / 66 · M 89 / 71 · L 94 / 76 · XL 99 / 81"
+                    : pants
+                      ? "S 71–76 · M 77–82 · L 83–88 · XL 89–94"
+                      : "S 86–91 · M 92–97 · L 98–103 · XL 104–109"}
                 </p>
               )}
               <div className="sizes">
@@ -306,8 +385,11 @@ export default function Catalog({
           </details>
         </div>
       </section>
-      <div className="pair">
-        <h2>Wear it with</h2>
+      <ProductStudy product={product} tone={tones[product]} />
+      <div id="pairing" className="pair">
+        <h2>
+          Wear <em>it with</em>
+        </h2>
         <Link className="under" href="/products">
           View all <ArrowUpRight />
         </Link>
