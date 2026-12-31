@@ -204,18 +204,20 @@ export default function Drop({
     } else d.close();
   }, [panel]);
 
-  function openProduct(i: number, shortsImage?: HTMLImageElement) {
+  function openProduct(i: number, previewImage?: HTMLImageElement) {
     if (!standalone) {
       setPanel("");
       const source =
-        shortsImage ??
+        previewImage ??
         document.querySelector<HTMLImageElement>(
           panel
             ? `dialog [data-product="${i}"] img`
             : `:is(.match,.fieldPiece)[data-product="${i}"] img`,
         );
       beginProductTransition(collection[i].id, source);
-      router.push(productUrl(i, shortsImage ? "Olive" : tones[i]));
+      router.push(
+        productUrl(i, previewImage ? collection[i].tones[0] : tones[i]),
+      );
       return;
     }
     choose(i);
@@ -458,9 +460,9 @@ export default function Drop({
               ))}
             </section>
             <Construction
-              open={(image) => {
-                chooseTone(0, "Olive");
-                openProduct(0, image);
+              open={(index, image) => {
+                chooseTone(index, collection[index].tones[0]);
+                openProduct(index, image);
               }}
             />
             <section className="story" id="about">
