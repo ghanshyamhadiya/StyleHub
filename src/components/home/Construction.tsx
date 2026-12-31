@@ -1,9 +1,10 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { collection, photo } from "./collection";
 import "./construction.css";
+import { useTurntable, stopFor } from "./useTurntable";
 
 const pieces = [
   {
@@ -102,57 +103,21 @@ function Chapter({ chapter, open }: Props & { chapter: number }) {
   const item = collection[index];
   const root = useRef<HTMLElement>(null);
   const [step, setStep] = useState(0);
-  const [angle, setAngle] = useState(0);
-  useEffect(() => {
-    const el = root.current!;
-    const motion = matchMedia(
-      "(prefers-reduced-motion: reduce), (max-height: 560px)",
-    );
-    let raf = 0;
-    function paint() {
-      raf = 0;
-      const rect = el.getBoundingClientRect();
-      if (motion.matches || rect.bottom < 0 || rect.top > innerHeight) return;
-      const progress = Math.max(
-        0,
-        Math.min(
-          1,
-          -rect.top /
-            Math.max(1, rect.height - el.firstElementChild!.clientHeight),
-        ),
-      );
-      setStep(
-        Math.min(details.length - 1, Math.floor(progress * details.length)),
-      );
-      setAngle(Math.round(progress * frames) % frames);
-    }
-    function schedule() {
-      if (!raf) raf = requestAnimationFrame(paint);
-    }
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    motion.addEventListener("change", schedule);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      motion.removeEventListener("change", schedule);
-    };
-  }, [details.length, frames]);
+  const manual = useTurntable(root, prefix, details.length, setStep);
   function go(i: number) {
     const el = root.current!;
     const distance = el.offsetHeight - el.firstElementChild!.clientHeight;
     if (distance <= 1) {
       setStep(i);
-      setAngle(Math.round((i * frames) / details.length));
+      manual.current(i);
       return;
     }
+    manual.current(-1);
     window.scrollTo({
       top:
         window.scrollY +
         el.getBoundingClientRect().top +
-        distance * (i / (details.length - 1)),
+        distance * stopFor(i, details.length),
       behavior: "smooth",
     });
   }
@@ -194,31 +159,28 @@ function Chapter({ chapter, open }: Props & { chapter: number }) {
         </div>
         <div
           className="turntable"
-          role="img"
-          aria-label={"Rotating views of " + item.tones[0] + " " + item.name}
+          role="slider"
+          tabIndex={0}
+          aria-valuemin={0}
+          aria-valuemax={360}
+          aria-valuenow={0}
+          aria-label={"Rotate " + item.name}
         >
+          <canvas aria-hidden="true" />
           {Array.from({ length: frames }, (_, i) => (
             <img
               key={i}
               alt=""
               loading="lazy"
               src={photo(prefix + "turn-" + i)}
-              className={angle === i ? "active" : ""}
+              draggable={false}
+              className={0 === i ? "active" : ""}
             />
           ))}
+          <span aria-hidden="true" className="leader" key={step} />
+          <span className="rotateHint">↔ Drag to rotate</span>
         </div>
         <div className="craftNotes">
-          <div className="craftZoom">
-            {details.map(([label], i) => (
-              <img
-                key={label}
-                alt=""
-                loading="lazy"
-                className={step === i ? "active" : ""}
-                src={photo(prefix + "detail-" + i)}
-              />
-            ))}
-          </div>
           <div className="craftTabs">
             {details.map(([label], i) => (
               <button
@@ -230,8 +192,10 @@ function Chapter({ chapter, open }: Props & { chapter: number }) {
               </button>
             ))}
           </div>
-          <h3>{details[step][1]}</h3>
-          <p>{details[step][2]}</p>
+          <div className="craftCopy" key={step}>
+            <h3>{details[step][1]}</h3>
+            <p>{details[step][2]}</p>
+          </div>
         </div>
       </div>
     </section>
