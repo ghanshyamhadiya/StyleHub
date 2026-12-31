@@ -8,9 +8,9 @@ body:has(.drop dialog[open]) {
   --paper: #f8f5ef;
   --pad: 3.4vw;
   background: var(--paper);
-  color: #10100e;
+  color: #241f19;
   font:
-    600 clamp(14px, 1.25vw, 24px) / 1.3 Arial,
+    400 clamp(14px, 1.12vw, 20px) / 1.3 Arial,
     sans-serif;
   overflow: clip;
 }
@@ -41,128 +41,344 @@ body:has(.drop dialog[open]) {
   height: 1.3em;
   display: inline;
   vertical-align: middle;
-  stroke-width: 1.7;
+  stroke-width: 1.4;
 }
-.drop :is(h1, h2, .logo, .split button > span:not(.dropRow span)) {
-  font-family: "Arial Black", Arial, sans-serif;
-  letter-spacing: -0.068em;
-  font-weight: 1000;
-  line-height: 0.9;
-  text-transform: uppercase;
-  -webkit-text-stroke: 0.025em;
-}
-.drop h2 {
-  font-size: 4.8vw;
+.drop :is(h1, h2, h3, .logo) {
+  font:
+    400 3.3vw/1.05 Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.036em;
 }
 .drop .logo {
-  font-size: clamp(21px, 2.5vw, 60px);
+  font-size: clamp(22px, 2.2vw, 42px);
+  letter-spacing: 0.13em;
 }
-.drop :is(header, nav, .tools, footer, .panelTitle),
-.drop .arrivals > div:first-child {
+.drop :is(nav, .tools, footer, .panelTitle, .lookTitle) {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-.drop nav,
-.drop .tools {
-  gap: 2.4vw;
-  text-transform: uppercase;
-  font-size: max(13px, 1vw);
+.drop nav {
+  gap: 2vw;
+  font-size: clamp(13px, 1vw, 17px);
+  letter-spacing: 0.035em;
 }
 .drop nav a:hover,
 .drop footer a:hover {
   text-decoration: underline;
   text-underline-offset: 5px;
 }
-.drop header {
-  position: relative;
-  padding: 2.1vw var(--pad);
+.drop > header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 68px;
+  padding: 1.45vw var(--pad);
+}
+.drop > header nav {
+  grid-area: 1/1;
+  justify-self: start;
+}
+.drop > header .logo {
+  grid-area: 1/2;
 }
 .drop .tools {
+  justify-self: end;
   gap: 1.5vw;
-  font-size: max(16px, 1.4vw);
+  font-size: clamp(16px, 1.28vw, 21px);
 }
 .drop .mobileMenu {
   display: none;
 }
 .drop .campaign {
-  height: 65vw;
+  height: clamp(420px, 43vw, 78vh);
   position: relative;
   overflow: hidden;
-  background: #decdb7;
-}
-.drop .heroPhoto,
-.drop .heroPhoto img {
-  position: absolute;
-  inset: 0;
+  isolation: isolate;
+  background: #2d1d14;
+  color: #fcf7ee;
 }
 .drop .heroPhoto {
+  position: absolute;
+  inset: 0;
+  object-position: 68% 19%;
   transform: translateY(var(--scroll, 0));
-  animation: dropIn 0.8s ease-out;
+  z-index: -1;
 }
-.drop .heroPhoto img {
-  object-position: 50% top;
-}
-.drop .overlap {
-  clip-path: polygon(
-    54.2% 26%,
-    54.6% 23%,
-    56% 20%,
-    57% 17%,
-    59% 16%,
-    60% 14%,
-    63% 14%,
-    65% 12%,
-    68% 13%,
-    70% 17%,
-    72% 22%,
-    70.3% 26%,
-    70% 36%,
-    54% 36%
-  );
-}
-.drop h1 {
+.drop .headline {
   position: absolute;
-  top: 6vw;
-  width: 100%;
-  text-align: center;
-  font-size: 16.6vw;
-  color: #070706;
-  transform: scaleY(1.18);
-  transform-origin: top;
-  animation: dropIn 1s ease-out;
+  left: 8%;
+  top: 50%;
+  translate: 0 -42%;
+  animation: dropIn 0.9s ease-out;
 }
-.drop .headline,
-.drop .counter,
-.drop .off > div,
-.drop .split > button > span {
+.drop :is(.headline, .story, .match) small,
+.drop .lookLink {
+  font-size: clamp(10px, 0.78vw, 14px);
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+.drop .headline h1 {
+  font-size: clamp(54px, 6.4vw, 120px);
+  margin: 0.23em 0 0.46em;
+}
+.drop em {
+  font-style: italic;
+}
+.drop .headline .under {
+  padding-bottom: 0.5em;
+  gap: 1.8em;
+}
+.drop .lookLink {
   position: absolute;
-  left: var(--pad);
-  bottom: 9vw;
-  animation: dropIn 0.7s ease-out;
+  bottom: 6%;
+  right: var(--pad);
+  text-shadow: 0 1px 6px #211b14;
 }
-.drop .headline h2,
-.drop .off h2 {
-  font-size: 8.45vw;
-  line-height: 0.82;
-  margin-bottom: 2vw;
+.outfit {
+  display: grid;
+  grid-template-columns: 47% 53%;
+  grid-template-rows: 26% 37% 37%;
+  margin: 4vw 6vw;
+  position: relative;
 }
-.drop .counter {
-  bottom: 3.6vw;
+.portrait {
+  aspect-ratio: 1;
+  grid-area: 1/1/4/2;
+  position: relative;
+  align-self: center;
+}
+.drop .pin {
+  position: absolute;
   display: flex;
-  gap: 1em;
   align-items: center;
-}
-.drop .scene2,
-.drop .scene1 {
+  top: 44.5%;
+  left: 62%;
+  right: 0;
+  height: 44px;
+  translate: 0 -50%;
   color: white;
-  background: #25231c;
 }
-.drop .scene1 img,
-.drop .scene2 img {
-  filter: brightness(0.72);
-  object-position: 65% center;
+.drop .pin1 {
+  top: 81.5%;
+  left: 55%;
 }
+.drop .pin span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #fffc;
+  border-radius: 100%;
+  background: #251e1766;
+  font-size: 12px;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.drop .pin:after {
+  content: "";
+  width: 100%;
+  height: 1px;
+  background: #fffc;
+}
+.lookTitle {
+  margin-left: 12%;
+  border-bottom: 1px solid #3424193b;
+}
+.drop .lookTitle .under {
+  font-size: 14px;
+  gap: 1em;
+}
+.match {
+  display: grid;
+  grid-template-columns: 10% 36% 1fr;
+  align-items: center;
+  gap: 3%;
+  position: relative;
+}
+.match:before {
+  content: "";
+  height: 1px;
+  background: #8b7c67;
+}
+.match1:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 0;
+  height: 1px;
+  background: #34241924;
+}
+.drop .matchImage {
+  width: 100%;
+  height: 84%;
+  min-height: 0;
+  perspective: 800px;
+}
+.drop .matchImage img {
+  height: 12vw;
+}
+.drop .match h3 {
+  font-size: clamp(21px, 2vw, 42px);
+  margin: 0.25em 0;
+}
+.drop .match h3 svg {
+  width: 0.66em;
+  height: 0.66em;
+}
+.drop .match .tones {
+  margin: 0.4em 0 0 -4px;
+}
+.drop .match .tones span {
+  width: clamp(15px, 1.2vw, 24px);
+}
+.outfit:has(.match0:is(:hover, :focus-within)) .pin0 span,
+.outfit:has(.match1:is(:hover, :focus-within)) .pin1 span,
+.drop .pin:is(:hover, :focus-visible) span {
+  background: var(--paper);
+  color: #231909;
+}
+.outfit:has(.pin0:is(:hover, :focus-visible)) .match0 img,
+.outfit:has(.pin1:is(:hover, :focus-visible)) .match1 img,
+.match:is(:hover, :focus-within) img {
+  transform: translateY(-4%) rotateY(10deg) scale(1.045);
+}
+.drop .story {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8vw;
+  align-items: center;
+  padding: 3.2vw 6vw;
+  background: #efeae1;
+}
+.drop .story h2 {
+  font-size: clamp(30px, 2.8vw, 60px);
+  margin-top: 0.35em;
+}
+.drop .story > div:first-child p {
+  max-width: 48ch;
+  margin: 0.9em 0 0;
+}
+@media (max-width: 900px) {
+  .drop > header {
+    display: flex;
+    justify-content: space-between;
+    min-height: 60px;
+  }
+  .drop#top > header nav {
+    display: none;
+  }
+  .drop .tools {
+    gap: 14px;
+  }
+  .drop .mobileMenu {
+    display: block;
+  }
+  .drop .outfit {
+    margin: 4vw 3vw;
+  }
+  .drop .match h3 {
+    font-size: 20px;
+  }
+}
+@media (max-width: 720px) {
+  .drop .campaign {
+    height: clamp(425px, 112vw, 570px);
+  }
+  .drop .heroPhoto {
+    object-position: 77% center;
+  }
+  .drop .campaign:after {
+    content: "";
+    position: absolute;
+    inset: 35% 0 0;
+    background: linear-gradient(transparent, #1b100ac9);
+    z-index: -1;
+  }
+  .drop .headline {
+    top: auto;
+    bottom: 9%;
+    left: 6%;
+    translate: none;
+  }
+  .drop .headline h1 {
+    font-size: clamp(38px, 11vw, 62px);
+  }
+  .drop .lookLink {
+    display: none;
+  }
+  .drop .outfit {
+    margin: 8vw 5vw;
+    display: flex;
+    flex-direction: column;
+  }
+  .drop .lookTitle {
+    order: -1;
+    margin: 0 0 5vw;
+    border: none;
+  }
+  .drop .lookTitle h2 {
+    font-size: clamp(26px, 7.4vw, 40px);
+  }
+  .drop .lookTitle .under {
+    gap: 0.25em;
+    font-size: 13px;
+  }
+  .portrait {
+    width: 100%;
+  }
+  .drop .pin {
+    right: auto;
+    width: 44px;
+  }
+  .drop .pin:after {
+    display: none;
+  }
+  .match {
+    grid-template-columns: 32% 1fr;
+    gap: 6%;
+    padding: 3vw 0;
+  }
+  .match:before {
+    display: none;
+  }
+  .match1:after {
+    left: 0;
+  }
+  .drop .matchImage img {
+    height: 26vw;
+  }
+  .drop .match h3 {
+    font-size: clamp(19px, 5.8vw, 30px);
+  }
+  .drop .match .tones {
+    margin-top: 0;
+  }
+  .drop .story {
+    display: block;
+    padding: 8vw 6vw;
+  }
+  .drop .story > div + div {
+    margin-top: 6vw;
+  }
+  .drop#top footer {
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 7vw 5vw;
+  }
+  .drop footer nav {
+    order: 4;
+    width: 100%;
+  }
+  .drop footer .logo {
+    width: 100%;
+  }
+}
+
 .drop .blackBtn {
   display: inline-flex;
   align-items: center;
@@ -182,48 +398,11 @@ body:has(.drop dialog[open]) {
   opacity: 0.45;
   cursor: default;
 }
-.drop .showcase {
-  display: grid;
-  grid-template-columns: 27% 46% 27%;
-  align-items: center;
-  padding: 4vw var(--pad) 2vw;
-}
-.drop .showcase h2 {
-  font-size: 4.2vw;
-  margin-top: 2vw;
-  transform: scaleX(0.88) scaleY(1.18);
-  transform-origin: left top;
-}
-.drop .stage {
-  position: relative;
-  perspective: 1000px;
-  touch-action: pan-y;
-  text-align: center;
-}
-.drop .stage:after {
-  content: "";
-  display: block;
-  width: 73%;
-  height: 1.6vw;
-  margin: 2vw auto;
-  background: radial-gradient(ellipse, #392e2266, transparent 70%);
-  filter: blur(4px);
-}
-.drop .tilt {
-  width: 91%;
-  aspect-ratio: 1;
-  transform: rotateY(var(--yaw, -6deg)) rotateX(var(--pitch, 2deg));
-  transition: transform 0.45s ease-out;
-  animation: dropTurn 0.6s ease-out;
-}
 .drop .garment {
   object-fit: contain;
   transition:
     filter 0.45s,
     transform 0.5s;
-}
-.drop .tilt img {
-  animation: dropFloat 4s ease-in-out infinite;
 }
 .drop [data-tone="Black"] {
   filter: grayscale(1) brightness(0.52) contrast(1.04);
@@ -233,20 +412,6 @@ body:has(.drop dialog[open]) {
 }
 .drop [data-tone="Stone"] {
   filter: grayscale(1) brightness(1.6) contrast(0.65);
-}
-.drop .description {
-  padding-left: 3vw;
-}
-.drop h3 {
-  font-size: 3.3vw;
-  line-height: 0.97;
-  letter-spacing: -0.055em;
-  max-width: 8em;
-  font-weight: 900;
-}
-.drop .description p {
-  font-size: 2.2vw;
-  margin: 1.4vw 0;
 }
 .drop .tones {
   display: flex;
@@ -280,129 +445,6 @@ body:has(.drop dialog[open]) {
   border-bottom: 1px solid;
   gap: 0.25em;
 }
-.drop .track {
-  grid-column: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4vw;
-}
-.drop .track button {
-  width: 16%;
-  height: 40px;
-  display: grid;
-  place-items: center;
-}
-.drop .track button[aria-pressed]:after {
-  content: "";
-  height: 3px;
-  width: 100%;
-  background: #cdc7bd;
-  transition: background 0.3s;
-}
-.drop .track button[aria-pressed="true"]:after {
-  background: black;
-}
-.drop .split {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-.drop .split > button,
-.drop .split > div,
-.drop .off {
-  position: relative;
-  overflow: hidden;
-}
-.drop .split > button {
-  height: 39vw;
-  text-align: left;
-  color: white;
-}
-.drop .split > button img {
-  object-position: 50% 8%;
-  transition: transform 1s;
-}
-.drop .split > button:hover img,
-.drop .rack article > button:hover img {
-  transform: scale(1.05);
-}
-.drop .split > button > span {
-  font-size: 5vw;
-  bottom: 3vw;
-  text-shadow: 0 1px 20px #0004;
-}
-.drop .split > button svg {
-  width: 0.8em;
-  height: 0.8em;
-  vertical-align: baseline;
-}
-.drop .arrivals {
-  padding: 4vw var(--pad);
-}
-.drop .rack {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 2vw;
-  margin-top: 3vw;
-  text-align: center;
-}
-.drop .rack article > button:first-child {
-  width: 100%;
-  aspect-ratio: 1;
-}
-.drop .rack .tones {
-  justify-content: center;
-  margin: 0.6vw auto;
-}
-.drop .rack .tones span {
-  width: max(15px, 1.35vw);
-}
-.drop .off {
-  height: 37vw;
-  color: white;
-}
-.drop .off > div {
-  bottom: 3vw;
-}
-.drop .off img {
-  object-position: 65% center;
-  filter: brightness(0.88);
-}
-.drop .look > div:first-child img,
-.drop .story > img {
-  position: absolute;
-  inset: 0;
-}
-.drop .look > div:first-child img {
-  object-position: 50% 12%;
-}
-.drop .look > div + div,
-.drop .story > div {
-  padding: 4vw;
-}
-.drop .look h2,
-.drop .story h2 {
-  font-size: 4.1vw;
-  margin-bottom: 2vw;
-}
-.drop .hotspot {
-  position: absolute;
-  left: 54%;
-  top: 45%;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: radial-gradient(white 26%, #fff4 28%);
-  border: 1px solid #fff8;
-  transition: transform 0.3s;
-}
-.drop .hotspot:last-child {
-  left: 43%;
-  top: 85%;
-}
-.drop .hotspot:hover {
-  transform: scale(1.3);
-}
 .drop .dropRow {
   display: flex;
   align-items: center;
@@ -419,24 +461,10 @@ body:has(.drop dialog[open]) {
   width: 24%;
   height: clamp(76px, 8vw, 165px);
 }
-.drop .look .blackBtn,
+
 .drop dialog .blackBtn {
   width: 100%;
   margin: 1.5em 0 0;
-}
-.drop .story {
-  background: #eae5da;
-  position: relative;
-}
-.drop .story > img {
-  width: 50%;
-  left: 50%;
-}
-.drop .story small {
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  display: block;
-  margin-bottom: 2em;
 }
 .drop .story p,
 .drop dialog p {
@@ -460,9 +488,9 @@ body:has(.drop dialog[open]) {
   content: "−";
 }
 .drop footer {
-  background: #141411;
+  background: #241d17;
   color: white;
-  padding: 4vw var(--pad);
+  padding: 2.6vw var(--pad);
   font-size: max(13px, 1vw);
 }
 .drop dialog {
@@ -538,170 +566,6 @@ body:has(.drop dialog[open]) {
   from {
     opacity: 0;
     translate: 0 18px;
-  }
-}
-@keyframes dropFloat {
-  50% {
-    transform: translateY(-2%) rotate(1deg);
-  }
-}
-@supports (animation-timeline: view()) {
-  .drop :is(.rack article, .story > div, .look > div + div, .off > div) {
-    animation: dropRise linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 55%;
-  }
-}
-@media (max-width: 720px) {
-  .drop {
-    --pad: 5vw;
-  }
-  .drop header {
-    padding-block: 20px;
-  }
-  .drop .campaign header nav {
-    display: none !important;
-  }
-  .drop .tools {
-    gap: 14px;
-  }
-  .drop .mobileMenu {
-    display: block;
-  }
-  .drop .campaign {
-    height: 128vw;
-  }
-  .drop .heroPhoto img {
-    object-position: 59% top;
-  }
-  .drop .overlap {
-    clip-path: polygon(
-      51% 28%,
-      52% 24%,
-      55% 20%,
-      59% 17%,
-      62% 16%,
-      64% 14%,
-      69% 14%,
-      72% 12%,
-      78% 14%,
-      82% 17%,
-      86% 22%,
-      82% 26%,
-      82% 36%,
-      52% 36%
-    );
-  }
-  .drop h1 {
-    top: 17vw;
-    font-size: 16vw;
-    transform: none;
-  }
-  .drop .scene0 .heroPhoto {
-    top: 0;
-  }
-  .drop .scene0 img {
-    object-position: 57% top;
-  }
-  .drop .headline {
-    bottom: 17vw;
-  }
-  .drop .headline h2,
-  .drop .off h2 {
-    font-size: 12vw;
-    margin-bottom: 5vw;
-  }
-  .drop .headline,
-  .drop .counter {
-    color: white;
-    text-shadow: 0 2px 14px #0007;
-  }
-  .drop .scene0 .heroPhoto:after {
-    content: "";
-    position: absolute;
-    inset: 53% 0 0;
-    background: linear-gradient(transparent, #09050066);
-  }
-  .drop .counter {
-    bottom: 6vw;
-  }
-  .drop .showcase {
-    grid-template-columns: 1fr 1fr;
-    padding-block: 8vw 4vw;
-  }
-  .drop .stage {
-    grid-row: 1;
-    grid-column: 1/-1;
-    width: 80%;
-    margin: auto;
-  }
-  .drop .stage:after {
-    height: 4vw;
-  }
-  .drop .showcase h2 {
-    font-size: 7.3vw;
-  }
-  .drop h3 {
-    font-size: 5vw;
-  }
-  .drop .description p {
-    font-size: 4vw;
-  }
-  .drop .tones {
-    margin: 6px 0;
-  }
-  .drop .track {
-    grid-column: 1/-1;
-    margin-top: 4vw;
-  }
-  .drop .split > button {
-    height: 67vw;
-  }
-  .drop .split > button > span {
-    font-size: 7vw;
-    bottom: 6vw;
-  }
-  .drop .rack {
-    grid-template-columns: 1fr 1fr;
-    gap: 7vw 4vw;
-    margin-top: 7vw;
-  }
-  .drop .arrivals,
-  .drop .look > div + div,
-  .drop .story > div {
-    padding: 9vw var(--pad);
-  }
-  .drop h2,
-  .drop .look h2,
-  .drop .story h2 {
-    font-size: 7.5vw;
-  }
-  .drop .off {
-    height: 74vw;
-  }
-  .drop .off > div {
-    bottom: 7vw;
-  }
-  .drop .look,
-  .drop .story {
-    display: block;
-  }
-  .drop .look > div:first-child {
-    height: 100vw;
-  }
-  .drop .story > img {
-    position: static;
-    height: 55vw;
-    width: 100%;
-  }
-  .drop footer {
-    flex-wrap: wrap;
-    gap: 24px;
-    padding-block: 10vw;
-  }
-  .drop footer nav {
-    order: 4;
-    width: 100%;
   }
 }
 @media (prefers-reduced-motion: reduce) {

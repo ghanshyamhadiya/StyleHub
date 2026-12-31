@@ -10,24 +10,24 @@ import { absoluteUrl, getSiteUrl } from "@/lib/seo/site";
 const baseUrl = getSiteUrl();
 
 export const metadata: Metadata = {
-  title: "StyleHub — Premium Streetwear Online India",
+  title: "StyleHub — The Field Edit",
   description:
-    "Shop the latest streetwear drops at StyleHub. Oversized hoodies, premium jackets, joggers and accessories. Explore the new collection.",
+    "Explore relaxed tailoring, knitwear and everyday layers from the StyleHub collection.",
   alternates: {
     canonical: baseUrl,
   },
   openGraph: {
     type: "website",
-    title: "StyleHub — Premium Streetwear Online India",
+    title: "StyleHub — The Field Edit",
     description:
-      "Shop the latest streetwear drops at StyleHub. Oversized hoodies, premium jackets, joggers and accessories. Explore the new collection.",
+      "Explore relaxed tailoring, knitwear and everyday layers from the StyleHub collection.",
     url: baseUrl,
     images: [
       {
-        url: absoluteUrl("/drop/hero.webp"),
-        width: 1536,
-        height: 1024,
-        alt: "StyleHub Premium Streetwear India",
+        url: absoluteUrl("/drop/atelier.webp"),
+        width: 1774,
+        height: 887,
+        alt: "StyleHub field jacket and knit polo",
       },
     ],
   },
