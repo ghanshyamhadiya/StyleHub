@@ -17,48 +17,16 @@ import {
 } from "lucide-react";
 import "./drop.css";
 
-const colors = {
-  Olive: "#626044",
-  Black: "#232220",
-  Sand: "#cdbba4",
-  Stone: "#96938f",
-};
-type Tone = keyof typeof colors;
-type Item = { id: string; name: string; price: number; tones: Tone[] };
-const collection: Item[] = [
-  {
-    id: "shorts",
-    name: "Utility Cargo Shorts",
-    price: 1499,
-    tones: ["Olive", "Black", "Sand", "Stone"],
-  },
-  {
-    id: "tee",
-    name: "Washed Boxy Tee",
-    price: 1299,
-    tones: ["Black", "Stone", "Sand"],
-  },
-  {
-    id: "hoodie",
-    name: "Zip Hoodie",
-    price: 2499,
-    tones: ["Olive", "Black", "Stone"],
-  },
-  {
-    id: "jacket",
-    name: "Work Jacket",
-    price: 2999,
-    tones: ["Black", "Stone", "Sand"],
-  },
-  {
-    id: "pants",
-    name: "Cargo Pants",
-    price: 2299,
-    tones: ["Sand", "Black", "Stone"],
-  },
-];
-const price = (amount: number) => "₹" + amount.toLocaleString("en-IN");
-const photo = (name: string) => "/drop/" + name + ".webp";
+import {
+  collection,
+  colors,
+  price,
+  photo,
+  productUrl,
+  type Tone,
+} from "./collection";
+import Catalog from "./Catalog";
+import { useRouter } from "next/navigation";
 type Line = { index: number; tone: Tone; size: string };
 const campaigns = [
   ["hero", "NEW", "SEASON"],
@@ -80,20 +48,23 @@ const help = [
   ],
 ];
 
-function Garment({ index, tone }: { index: number; tone: Tone }) {
-  const item = collection[index];
-  return (
-    <img
-      className="garment"
-      data-tone={tone === item.tones[0] ? "Original" : tone}
-      src={photo(item.id)}
-      alt={tone + " " + item.name}
-      draggable={false}
-    />
-  );
-}
-
-export default function Drop({ standalone = false }: { standalone?: boolean }) {
+import Garment from "./Garment";
+export default function Drop({
+  standalone = false,
+  shop = false,
+  product = -1,
+  edit = "",
+  initialTone = "",
+  initialSearch = "",
+}: {
+  standalone?: boolean;
+  shop?: boolean;
+  product?: number;
+  edit?: string;
+  initialTone?: string;
+  initialSearch?: string;
+}) {
+  const router = useRouter();
   const [slide, setSlide] = useState(0);
   const [active, setActive] = useState(0);
   const [tones, setTones] = useState(collection.map((p) => p.tones[0]));
@@ -104,10 +75,11 @@ export default function Drop({ standalone = false }: { standalone?: boolean }) {
   const [saved, save] = useState<number[]>([]);
   const [bag, setBag] = useState<Line[]>([]);
   const [progress, setProgress] = useState(0);
-  const [revealed, reveal] = useState(false);
-  const [dismissed, dismiss] = useState(false);
+  const [revealed, reveal] = useState(shop);
+  const [dismissed, dismiss] = useState(shop);
 
   useEffect(() => {
+    if (shop) return;
     let stopped = false;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const files = [
@@ -153,7 +125,7 @@ export default function Drop({ standalone = false }: { standalone?: boolean }) {
       clearTimeout(timeout);
       clearTimeout(finish);
     };
-  }, []);
+  }, [shop]);
   const [ready, setReady] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const hero = useRef<HTMLElement>(null);
@@ -171,14 +143,28 @@ export default function Drop({ standalone = false }: { standalone?: boolean }) {
         if (data) {
           setBag(data.bag);
           save(data.saved);
-          setTones(data.tones);
+          setTones(
+            collection.map((item, i) =>
+              item.tones.includes(data.tones?.[i])
+                ? data.tones[i]
+                : item.tones[0],
+            ),
+          );
         }
       } catch {
         /* Private browsing can disable storage. */
       }
+      if (
+        product >= 0 &&
+        collection[product].tones.includes(initialTone as Tone)
+      )
+        setTones((old) =>
+          old.map((t, i) => (i === product ? (initialTone as Tone) : t)),
+        );
       setReady(true);
     });
-    const node = hero.current!;
+    const node = hero.current;
+    if (!node) return () => cancelAnimationFrame(load);
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const scroll = () =>
       node.style.setProperty(
@@ -191,7 +177,7 @@ export default function Drop({ standalone = false }: { standalone?: boolean }) {
       cancelAnimationFrame(load);
       window.removeEventListener("scroll", scroll);
     };
-  }, []);
+  }, [initialTone, product]);
   useEffect(() => {
     if (ready)
       try {
@@ -210,6 +196,11 @@ export default function Drop({ standalone = false }: { standalone?: boolean }) {
   }, [panel]);
 
   function openProduct(i: number) {
+    if (!standalone) {
+      setPanel("");
+      router.push(productUrl(i, tones[i]));
+      return;
+    }
     choose(i);
     setSize("");
     setPanel("Product");
@@ -231,9 +222,15 @@ export default function Drop({ standalone = false }: { standalone?: boolean }) {
             title={c}
             aria-label={c}
             aria-pressed={tones[i] === c}
-            onClick={() =>
-              setTones((prev) => prev.map((t, j) => (i === j ? c : t)))
-            }
+            onClick={() => {
+              setTones((prev) => prev.map((t, j) => (i === j ? c : t)));
+              if (i === product)
+                window.history.replaceState(
+                  window.history.state,
+                  "",
+                  productUrl(i, c),
+                );
+            }}
           >
             <span style={{ backgroundColor: colors[c] }} />
           </button>
@@ -243,9 +240,13 @@ export default function Drop({ standalone = false }: { standalone?: boolean }) {
   }
   const nav = (
     <>
-      <a href="#arrivals">Shop</a>
-      <a href="#collections">Collections</a>
-      <a href="#about">About</a>
+      {standalone ? (
+        <a href="#arrivals">Shop</a>
+      ) : (
+        <Link href="/products">Shop</Link>
+      )}
+      <a href={shop ? "/#collections" : "#collections"}>Collections</a>
+      <a href={shop ? "/#about" : "#about"}>About</a>
     </>
   );
   const list =
@@ -276,269 +277,323 @@ export default function Drop({ standalone = false }: { standalone?: boolean }) {
     </button>
   );
 
+  const header = (
+    <header>
+      <a className="logo" href={shop ? "/" : "#top"}>
+        STYLEHUB
+      </a>
+      <nav>{nav}</nav>
+      <div className="tools">
+        <button
+          aria-label="Search"
+          onClick={() => {
+            search("");
+            setPanel("Search");
+          }}
+        >
+          <Search />
+        </button>
+        <button aria-label="Saved" onClick={() => setPanel("Saved")}>
+          <Heart fill={saved.length ? "currentColor" : "none"} />
+        </button>
+        <button aria-label="Bag" onClick={() => setPanel("Bag")}>
+          <ShoppingBag />
+          {bag.length || ""}
+        </button>
+        <button
+          className="mobileMenu"
+          aria-label="Menu"
+          onClick={() => setPanel("Menu")}
+        >
+          <Menu />
+        </button>
+      </div>
+    </header>
+  );
   return (
     <>
       {!dismissed && <Curtain progress={progress} />}
       <main aria-busy={!revealed} className="drop" id="top">
-        <section className={"campaign scene" + slide} ref={hero}>
-          <div className="heroPhoto" key={slide}>
-            <img
-              src={photo(campaign[0])}
-              alt="StyleHub streetwear campaign"
-              fetchPriority="high"
+        {shop ? (
+          <>
+            {header}
+            <Catalog
+              key={product + edit + initialSearch}
+              product={product}
+              edit={edit}
+              initialSearch={initialSearch}
+              tones={tones}
+              previewColor={(tone) =>
+                setTones((old) =>
+                  old.map((value, i) =>
+                    collection[i].tones.includes(tone) ? tone : value,
+                  ),
+                )
+              }
+              swatches={swatches}
+              saved={saved}
+              toggle={(i) =>
+                save(
+                  saved.includes(i)
+                    ? saved.filter((j) => j !== i)
+                    : [...saved, i],
+                )
+              }
+              add={(index, size) => {
+                setBag([...bag, { index, tone: tones[index], size }]);
+                setPanel("Bag");
+              }}
             />
-            {!slide && (
-              <>
-                <h1>STYLEHUB</h1>
-                <img className="overlap" src={photo("hero")} alt="" />
-              </>
-            )}
-          </div>
-          <header>
-            <a className="logo" href="#top">
-              STYLEHUB
-            </a>
-            <nav>{nav}</nav>
-            <div className="tools">
+          </>
+        ) : (
+          <>
+            <section className={"campaign scene" + slide} ref={hero}>
+              <div className="heroPhoto" key={slide}>
+                <img
+                  src={photo(campaign[0])}
+                  alt="StyleHub streetwear campaign"
+                  fetchPriority="high"
+                />
+                {!slide && (
+                  <>
+                    <h1>STYLEHUB</h1>
+                    <img className="overlap" src={photo("hero")} alt="" />
+                  </>
+                )}
+              </div>
+              {header}
+              <div className="headline" key={campaign[1]}>
+                <h2>
+                  {campaign[1]}
+                  <br />
+                  {campaign[2]}
+                </h2>
+                <a
+                  className="blackBtn"
+                  href={["#essentials", "#off", "#about"][slide]}
+                >
+                  {" "}
+                  {
+                    ["Shop the drop", "Explore collection", "What we do"][slide]
+                  }{" "}
+                  <ArrowUpRight />
+                </a>
+              </div>
               <button
-                aria-label="Search"
-                onClick={() => {
-                  search("");
-                  setPanel("Search");
+                className="counter"
+                aria-label="Next campaign"
+                onClick={() => setSlide((slide + 1) % 3)}
+              >
+                0{slide + 1} / 03 <ArrowRight />
+              </button>
+            </section>
+
+            <section className="showcase" id="essentials">
+              <div>
+                <b>0{active + 1} / 04</b>
+                <h2>
+                  The
+                  <br />
+                  Essentials
+                </h2>
+              </div>
+              <div
+                className="stage"
+                onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+                onTouchEnd={(e) => {
+                  const dx = e.changedTouches[0].clientX - touch.current;
+                  if (Math.abs(dx) > 50) move(dx < 0 ? 1 : -1);
+                }}
+                onPointerMove={(e) => {
+                  const el = e.currentTarget,
+                    r = el.getBoundingClientRect();
+                  el.style.setProperty(
+                    "--yaw",
+                    ((e.clientX - r.left) / r.width - 0.5) * 32 + "deg",
+                  );
+                  el.style.setProperty(
+                    "--pitch",
+                    (0.5 - (e.clientY - r.top) / r.height) * 20 + "deg",
+                  );
+                }}
+                onPointerLeave={(e) => {
+                  e.currentTarget.style.removeProperty("--yaw");
+                  e.currentTarget.style.removeProperty("--pitch");
                 }}
               >
-                <Search />
-              </button>
-              <button aria-label="Saved" onClick={() => setPanel("Saved")}>
-                <Heart fill={saved.length ? "currentColor" : "none"} />
-              </button>
-              <button aria-label="Bag" onClick={() => setPanel("Bag")}>
-                <ShoppingBag />
-                {bag.length || ""}
-              </button>
-              <button
-                className="mobileMenu"
-                aria-label="Menu"
-                onClick={() => setPanel("Menu")}
-              >
-                <Menu />
-              </button>
-            </div>
-          </header>
-          <div className="headline" key={campaign[1]}>
-            <h2>
-              {campaign[1]}
-              <br />
-              {campaign[2]}
-            </h2>
-            <a
-              className="blackBtn"
-              href={["#essentials", "#off", "#about"][slide]}
-            >
-              {" "}
-              {
-                ["Shop the drop", "Explore collection", "What we do"][slide]
-              }{" "}
-              <ArrowUpRight />
-            </a>
-          </div>
-          <button
-            className="counter"
-            aria-label="Next campaign"
-            onClick={() => setSlide((slide + 1) % 3)}
-          >
-            0{slide + 1} / 03 <ArrowRight />
-          </button>
-        </section>
-
-        <section className="showcase" id="essentials">
-          <div>
-            <b>0{active + 1} / 04</b>
-            <h2>
-              The
-              <br />
-              Essentials
-            </h2>
-          </div>
-          <div
-            className="stage"
-            onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
-            onTouchEnd={(e) => {
-              const dx = e.changedTouches[0].clientX - touch.current;
-              if (Math.abs(dx) > 50) move(dx < 0 ? 1 : -1);
-            }}
-            onPointerMove={(e) => {
-              const el = e.currentTarget,
-                r = el.getBoundingClientRect();
-              el.style.setProperty(
-                "--yaw",
-                ((e.clientX - r.left) / r.width - 0.5) * 32 + "deg",
-              );
-              el.style.setProperty(
-                "--pitch",
-                (0.5 - (e.clientY - r.top) / r.height) * 20 + "deg",
-              );
-            }}
-            onPointerLeave={(e) => {
-              e.currentTarget.style.removeProperty("--yaw");
-              e.currentTarget.style.removeProperty("--pitch");
-            }}
-          >
-            <button
-              className="tilt"
-              key={active}
-              onClick={() => openProduct(active)}
-            >
-              <Garment index={active} tone={tones[active]} />
-            </button>
-          </div>
-          <div className="description" aria-live="polite">
-            <h3>{current.name}</h3>
-            <p>{price(current.price)}</p>
-            {swatches(active)}
-            <button className="under" onClick={() => openProduct(active)}>
-              Shop now <ArrowUpRight />
-            </button>
-          </div>
-          <div className="track">
-            <button aria-label="Previous product" onClick={() => move(-1)}>
-              <ArrowLeft />
-            </button>
-            {[0, 1, 2, 3].map((i) => (
-              <button
-                key={i}
-                aria-label={collection[i].name}
-                aria-pressed={i === active}
-                onClick={() => setActive(i)}
-              />
-            ))}
-            <button aria-label="Next product" onClick={() => move(1)}>
-              <ArrowRight />
-            </button>
-          </div>
-        </section>
-        <section id="collections" className="split">
-          {["Men", "Women"].map((g) => (
-            <button key={g} onClick={() => setPanel(g)}>
-              <img loading="eager" src={photo(g.toLowerCase())} alt="" />
-              <span>
-                {g} <ArrowUpRight />
-              </span>
-            </button>
-          ))}
-        </section>
-        <section className="arrivals" id="arrivals">
-          <div>
-            <h2>New arrivals</h2>
-            <button
-              className="under"
-              onClick={() => {
-                search("");
-                setPanel("All products");
-              }}
-            >
-              View all <ArrowUpRight />
-            </button>
-          </div>
-          <div className="rack">
-            {[1, 0, 2, 3].map((i) => (
-              <article key={i}>
-                <button onClick={() => openProduct(i)}>
-                  <Garment index={i} tone={tones[i]} />
+                <button
+                  className="tilt"
+                  key={active}
+                  onClick={() => openProduct(active)}
+                >
+                  <Garment index={active} tone={tones[active]} />
                 </button>
-                {swatches(i)}
-                <button onClick={() => openProduct(i)}>
-                  {collection[i].name}
+              </div>
+              <div className="description" aria-live="polite">
+                <h3>{current.name}</h3>
+                <p>{price(current.price)}</p>
+                {swatches(active)}
+                <button className="under" onClick={() => openProduct(active)}>
+                  Shop now <ArrowUpRight />
+                </button>
+              </div>
+              <div className="track">
+                <button aria-label="Previous product" onClick={() => move(-1)}>
+                  <ArrowLeft />
+                </button>
+                {[0, 1, 2, 3].map((i) => (
+                  <button
+                    key={i}
+                    aria-label={collection[i].name}
+                    aria-pressed={i === active}
+                    onClick={() => setActive(i)}
+                  />
+                ))}
+                <button aria-label="Next product" onClick={() => move(1)}>
+                  <ArrowRight />
+                </button>
+              </div>
+            </section>
+            <section id="collections" className="split">
+              {["Men", "Women"].map((g) => (
+                <button
+                  key={g}
+                  onClick={() =>
+                    standalone
+                      ? setPanel(g)
+                      : router.push("/products?gender=" + g.toLowerCase())
+                  }
+                >
+                  <img loading="eager" src={photo(g.toLowerCase())} alt="" />
+                  <span>
+                    {g} <ArrowUpRight />
+                  </span>
+                </button>
+              ))}
+            </section>
+            <section className="arrivals" id="arrivals">
+              <div>
+                <h2>New arrivals</h2>
+                <button
+                  className="under"
+                  onClick={() => {
+                    search("");
+                    if (standalone) setPanel("All products");
+                    else router.push("/products");
+                  }}
+                >
+                  View all <ArrowUpRight />
+                </button>
+              </div>
+              <div className="rack">
+                {[1, 0, 2, 3].map((i) => (
+                  <article key={i}>
+                    <button onClick={() => openProduct(i)}>
+                      <Garment index={i} tone={tones[i]} />
+                    </button>
+                    {swatches(i)}
+                    <button onClick={() => openProduct(i)}>
+                      {collection[i].name}
+                      <br />
+                      {price(collection[i].price)}
+                    </button>
+                  </article>
+                ))}
+              </div>
+            </section>
+            <section id="off" className="off">
+              <img
+                loading="eager"
+                src={photo("off")}
+                alt="Off Duty collection in black"
+              />
+              <div>
+                <h2>
+                  Off
                   <br />
-                  {price(collection[i].price)}
+                  Duty
+                </h2>
+                <button
+                  className="under"
+                  onClick={() =>
+                    standalone
+                      ? setPanel("Off Duty")
+                      : router.push("/products?edit=off")
+                  }
+                >
+                  Explore collection <ArrowUpRight />
                 </button>
-              </article>
-            ))}
-          </div>
-        </section>
-        <section id="off" className="off">
-          <img
-            loading="eager"
-            src={photo("off")}
-            alt="Off Duty collection in black"
-          />
-          <div>
-            <h2>
-              Off
-              <br />
-              Duty
-            </h2>
-            <button className="under" onClick={() => setPanel("Off Duty")}>
-              Explore collection <ArrowUpRight />
-            </button>
-          </div>
-        </section>
-        <section className="split look">
-          <div>
-            <img
-              loading="eager"
-              src={photo("look")}
-              alt="Boxy tee styled with cargo pants"
-            />
-            {[1, 4].map((i) => (
-              <button
-                className="hotspot"
-                key={i}
-                aria-label={"Shop " + collection[i].name}
-                onClick={() => openProduct(i)}
-              />
-            ))}
-          </div>
-          <div>
-            <h2>Shop the look</h2>
-            {row(1)}
-            {row(4)}
-            <button
-              className="blackBtn"
-              onClick={() => {
-                setSize("");
-                setPanel("Shop the look");
-              }}
-            >
-              Add look to bag
-            </button>
-          </div>
-        </section>
-        <section className="split story" id="about">
-          <div>
-            <small>About StyleHub</small>
-            <h2>What we do</h2>
-            <p>
-              We put together streetwear for everyday life. A boxy tee, roomy
-              cargos and a jacket that works with both. Start with one piece,
-              try a different colour and see how the whole look comes together.
-            </p>
-            {help.map(([q, a], i) => (
-              <details key={q}>
-                <summary>{q}</summary>
+              </div>
+            </section>
+            <section className="split look">
+              <div>
+                <img
+                  loading="eager"
+                  src={photo("look")}
+                  alt="Boxy tee styled with cargo pants"
+                />
+                {[1, 4].map((i) => (
+                  <button
+                    className="hotspot"
+                    key={i}
+                    aria-label={"Shop " + collection[i].name}
+                    onClick={() => openProduct(i)}
+                  />
+                ))}
+              </div>
+              <div>
+                <h2>Shop the look</h2>
+                {row(1)}
+                {row(4)}
+                <button
+                  className="blackBtn"
+                  onClick={() => {
+                    setSize("");
+                    setPanel("Shop the look");
+                  }}
+                >
+                  Add look to bag
+                </button>
+              </div>
+            </section>
+            <section className="split story" id="about">
+              <div>
+                <small>About StyleHub</small>
+                <h2>What we do</h2>
                 <p>
-                  {a}{" "}
-                  {i === 2 && !standalone && (
-                    <Link className="under" href="/orders">
-                      My orders
-                    </Link>
-                  )}
+                  We put together streetwear for everyday life. A boxy tee,
+                  roomy cargos and a jacket that works with both. Start with one
+                  piece, try a different colour and see how the whole look comes
+                  together.
                 </p>
-              </details>
-            ))}
-          </div>
-          <img
-            loading="eager"
-            src={photo("fabric")}
-            alt="Close-up of the utility pocket and stitching"
-          />
-        </section>
+                {help.map(([q, a], i) => (
+                  <details key={q}>
+                    <summary>{q}</summary>
+                    <p>
+                      {a}{" "}
+                      {i === 2 && !standalone && (
+                        <Link className="under" href="/orders">
+                          My orders
+                        </Link>
+                      )}
+                    </p>
+                  </details>
+                ))}
+              </div>
+              <img
+                loading="eager"
+                src={photo("fabric")}
+                alt="Close-up of the utility pocket and stitching"
+              />
+            </section>
+          </>
+        )}
         <footer>
-          <a className="logo" href="#top">
+          <a className="logo" href={shop ? "/" : "#top"}>
             STYLEHUB
           </a>
           <nav>{nav}</nav>
-          <a href="#about">Shopping help</a>
+          <a href={shop ? "/#about" : "#about"}>Shopping help</a>
           <a href="#top">Back to top ↑</a>
         </footer>
         <dialog

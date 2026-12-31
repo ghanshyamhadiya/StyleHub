@@ -18,7 +18,7 @@ export default function BrandSplash() {
     return () => window.clearTimeout(timeout);
   }, []);
 
-  if (path === "/") return null;
+  if (path === "/" || path === "/products" || path?.startsWith("/products/")) return null;
   return (
     <AnimatePresence>
       {visible ? (
