@@ -163,7 +163,6 @@ export default function Catalog({
       );
     const reset = () => {
       filter("All");
-      order("");
       tint("");
       limit(0);
       search("");
@@ -173,17 +172,13 @@ export default function Catalog({
         <div className="collectionIntro">
           <small>Collection N° 01</small>
           <h1>
-            {selection === all ? (
-              <>
-                The Field <em>Edit</em>
-              </>
-            ) : edit === "off" ? (
-              "Off Duty"
-            ) : edit === "men" ? (
-              "Men"
-            ) : (
-              "Women"
-            )}
+            {selection === all
+              ? "The Field Edit"
+              : edit === "off"
+                ? "Off Duty"
+                : edit === "men"
+                  ? "Men"
+                  : "Women"}
           </h1>
           <span>
             {shown.length} {shown.length === 1 ? "piece" : "pieces"}
@@ -254,11 +249,7 @@ export default function Catalog({
             </select>
           </div>
         </div>
-        {(term ||
-          color ||
-          range > 0 ||
-          group !== "All" ||
-          selection !== all) && (
+        {(term.trim() || color || range > 0 || group !== "All") && (
           <div className="resetLine">
             <button onClick={reset}>
               Clear filters <X />

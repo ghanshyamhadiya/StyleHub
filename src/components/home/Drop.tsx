@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import Construction from "./Construction";
 import FieldShowcase, { featured } from "./FieldShowcase";
 import { Cormorant_Garamond, DM_Sans } from "next/font/google";
 import Curtain from "./Curtain";
@@ -98,6 +99,7 @@ export default function Drop({
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const files = [
       "atelier",
+      "stripe",
       "look",
       ...[...outfit, ...featured].map((i) => collection[i].id),
     ];
@@ -202,16 +204,18 @@ export default function Drop({
     } else d.close();
   }, [panel]);
 
-  function openProduct(i: number) {
+  function openProduct(i: number, shortsImage?: HTMLImageElement) {
     if (!standalone) {
       setPanel("");
-      const source = document.querySelector<HTMLImageElement>(
-        panel
-          ? `dialog [data-product="${i}"] img`
-          : `:is(.match,.fieldPiece)[data-product="${i}"] img`,
-      );
+      const source =
+        shortsImage ??
+        document.querySelector<HTMLImageElement>(
+          panel
+            ? `dialog [data-product="${i}"] img`
+            : `:is(.match,.fieldPiece)[data-product="${i}"] img`,
+        );
       beginProductTransition(collection[i].id, source);
-      router.push(productUrl(i, tones[i]));
+      router.push(productUrl(i, shortsImage ? "Olive" : tones[i]));
       return;
     }
     choose(i);
@@ -239,7 +243,7 @@ export default function Drop({
             aria-pressed={tones[i] === c}
             onClick={() => chooseTone(i, c)}
           >
-            <span style={{ backgroundColor: colors[c] }} />
+            <span style={{ background: colors[c] }} />
           </button>
         ))}
       </div>
@@ -381,9 +385,7 @@ export default function Drop({
               />
               <div className="headline">
                 <small>Collection N° 01</small>
-                <h1>
-                  The Field <em>Edit</em>
-                </h1>
+                <h1>The Field Edit</h1>
                 {standalone ? (
                   <button
                     className="under"
@@ -455,6 +457,12 @@ export default function Drop({
                 </article>
               ))}
             </section>
+            <Construction
+              open={(image) => {
+                chooseTone(0, "Olive");
+                openProduct(0, image);
+              }}
+            />
             <section className="story" id="about">
               <div>
                 <small>About StyleHub</small>

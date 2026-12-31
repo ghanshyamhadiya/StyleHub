@@ -6,6 +6,7 @@ export const colors = {
   Red: "#c00822",
   Blue: "#093997",
   Espresso: "#422a21",
+  "Blue Stripe": "repeating-linear-gradient(90deg,#8baad0 0 3px,#fff 3px 6px)",
   Ivory: "#e6ddce",
   Taupe: "#958174",
   Champagne: "#d9bea8",
@@ -151,10 +152,10 @@ export const collection: Piece[] = [
     id: "shirt",
     name: "Linen Shirt",
     price: 2199,
-    tones: ["Ivory", "Stone", "Black"],
+    tones: ["Blue Stripe", "Ivory", "Stone", "Black"],
     group: "Shirts",
     description:
-      "A pointed collar and a gently curved hem give this long-sleeved shirt a clean line. Wear it tucked in or open over a tee.",
+      "A casual linen shirt with a pointed collar. Long sleeves and a gently curved hem give it a clean line. Wear it tucked in or open over a tee.",
     fit: "Relaxed fit · Curved hem",
     pairing: "trousers",
   },
@@ -165,8 +166,8 @@ export const collection: Piece[] = [
     tones: ["Taupe", "Black", "Stone"],
     group: "Pants",
     description:
-      "Fine front pleats give room through the hip. A pressed crease follows the straight leg down to the ankle.",
-    fit: "Mid rise · Straight leg",
+      "Fine front pleats give room through the hip. A pressed crease follows the straight leg to a full-length hem.",
+    fit: "Mid rise · Full-length straight leg",
     pairing: "shirt",
   },
   {
@@ -185,7 +186,10 @@ export const price = (amount: number) => "₹" + amount.toLocaleString("en-IN");
 export const photo = (name: string) => "/drop/" + name + ".webp";
 export const slugFor = (item: Piece) => "drop-" + item.id;
 export const productUrl = (index: number, tone: Tone) =>
-  "/products/" + slugFor(collection[index]) + "?color=" + tone;
+  "/products/" +
+  slugFor(collection[index]) +
+  "?color=" +
+  encodeURIComponent(tone);
 export const edits: Record<string, number[]> = {
   men: [11, 12, 9, 5, 1, 0, 7, 3, 8],
   women: [10, 13, 11, 12, 9, 6, 4, 1, 2, 8, 3],
