@@ -1022,4 +1022,3 @@ main().catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });
-assert.fail("CI negative control");
