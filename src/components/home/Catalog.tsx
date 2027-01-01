@@ -49,7 +49,9 @@ const groups = [
   "Layers",
   "Accessories",
 ];
-const all = [10, 11, 12, 5, 13, 6, 9, 4, 3, 1, 0, 2, 8, 7];
+const all = [
+  10, 11, 12, 5, 13, 6, 9, 4, 3, 1, 0, 2, 8, 7, 14, 15, 16, 17, 18, 19, 20, 21,
+];
 
 export default function Catalog({
   product,
@@ -270,7 +272,7 @@ export default function Catalog({
     );
   }
   const pants = ["Pants", "Shorts", "Skirts"].includes(item.group),
-    cap = item.id === "cap";
+    oneSize = item.group === "Accessories";
   const related = all
     .filter((i) => i !== product)
     .sort(
@@ -297,7 +299,10 @@ export default function Catalog({
           onClickCapture={() => setPlaying(false)}
           onFocusCapture={() => setPlaying(false)}
         >
-          <small>The Field Edit &nbsp; / &nbsp; {item.group}</small>
+          <small>
+            {item.tonePhotos ? "Considered Everyday" : "The Field Edit"} &nbsp;
+            / &nbsp; {item.group}
+          </small>
           <h1>{item.name}</h1>
           <p className="piecePrice">{price(item.price)}</p>
           <p>{item.description}</p>
@@ -305,7 +310,7 @@ export default function Catalog({
             Colour <span>{tones[product]}</span>
           </strong>
           {swatches(product)}
-          {!cap && (
+          {!oneSize && (
             <>
               <div className="caption">
                 <strong>
@@ -354,10 +359,10 @@ export default function Catalog({
           <div className="buy">
             <button
               className="blackBtn"
-              disabled={!size && !cap}
-              onClick={() => add(product, cap ? "One size" : size)}
+              disabled={!size && !oneSize}
+              onClick={() => add(product, oneSize ? "One size" : size)}
             >
-              {size || cap ? "Add to preview bag" : "Select a size"}
+              {size || oneSize ? "Add to preview bag" : "Select a size"}
               <ArrowUpRight />
             </button>
             {heart(product)}
