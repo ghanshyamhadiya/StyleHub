@@ -14,16 +14,22 @@ export function garmentMesh(prefix: string) {
     long = prefix === "trousers-";
   const vertices: number[] = [],
     indices: number[] = [];
+  // The collar and shoulders reach just past the photograph, whose own
+  // outline then trims them, instead of squaring the neck off.
   const width: Profile = shirt
     ? [
-        [0, 0.088],
-        [0.06, 0.1],
-        [0.13, 0.206],
-        [0.17, 0.25],
-        [0.26, 0.246],
-        [0.5, 0.215],
-        [0.8, 0.225],
-        [1, 0.244],
+        [0, 0.107],
+        [0.054, 0.12],
+        [0.115, 0.249],
+        [0.16, 0.301],
+        [0.22, 0.29],
+        [0.32, 0.26],
+        [0.47, 0.227],
+        [0.62, 0.225],
+        [0.73, 0.234],
+        [0.83, 0.252],
+        [0.9, 0.266],
+        [1, 0.265],
       ]
     : long
       ? [
@@ -44,11 +50,17 @@ export function garmentMesh(prefix: string) {
           [0.89, 0.44],
           [1, 0.448],
         ];
-  const uv = shirt
-    ? [186, 20, 359, 363, 185, 18, 360, 365]
+  // Normalized texture bounds for the front and back studio photographs.
+  const front = shirt
+    ? [0.495, 0, 1, 1]
     : long
-      ? [121, 28, 503, 511, 121, 26, 504, 513]
-      : [224, 40, 348, 345, 208, 36, 345, 347];
+      ? [0.5, 0.011, 2.09, 0.98]
+      : [0.5, 0.025, 0.998, 0.95];
+  const back = shirt
+    ? [0.5, 0.01, 0.951, 0.98]
+    : long
+      ? [0.5, 0, 2.09, 1]
+      : [0.5, 0.052, 0.948, 0.9];
   // Build each half separately so the legs can separate below the rise.
   function surface(side: number, face: number, sleeve: boolean) {
     const start = vertices.length / 9,
@@ -64,26 +76,29 @@ export function garmentMesh(prefix: string) {
           nx = 0,
           nz = 0;
         if (sleeve) {
-          y = 0.156 + 0.785 * t;
+          // The sleeve hangs from the shoulder and narrows into the cuff.
+          y = 0.125 + 0.83 * t;
           const radius = sample(
             [
-              [0, 0.003],
-              [0.045, 0.053],
-              [0.25, 0.071],
-              [0.75, 0.065],
-              [0.88, 0.068],
-              [0.91, 0.054],
+              [0, 0.004],
+              [0.055, 0.05],
+              [0.24, 0.077],
+              [0.56, 0.082],
+              [0.78, 0.076],
+              [0.86, 0.066],
+              [0.9, 0.055],
               [1, 0.054],
             ],
             t,
           );
           const centre = sample(
             [
-              [0, 0.227],
+              [0, 0.231],
               [0.12, 0.252],
-              [0.5, 0.317],
-              [0.8, 0.337],
-              [1, 0.326],
+              [0.35, 0.29],
+              [0.58, 0.312],
+              [0.8, 0.335],
+              [1, 0.334],
             ],
             t,
           );
@@ -106,7 +121,7 @@ export function garmentMesh(prefix: string) {
               ],
               y,
             ) * nz;
-          y -= Math.pow(t, 8) * 0.061 * nx * nx;
+          y -= Math.pow(t, 8) * 0.034 * nx * nx;
         } else {
           const rise = long ? 0.3 : 0.59;
           const split = Math.max(0, Math.min(1, (t - rise + 0.14) / 0.14));
@@ -130,10 +145,10 @@ export function garmentMesh(prefix: string) {
           z * face,
           nx * side,
           nz * face,
-          (uv[0] + tx * uv[2]) / (shirt ? 370 : long ? 240 : 418),
-          (uv[1] + y * uv[3]) / (shirt ? 406 : long ? 570 : 418),
-          (uv[4] - tx * uv[6]) / (shirt ? 370 : long ? 240 : 418),
-          (uv[5] + y * uv[7]) / (shirt ? 406 : long ? 570 : 418),
+          front[0] + tx * front[2],
+          front[1] + y * front[3],
+          back[0] - tx * back[2],
+          back[1] + y * back[3],
         );
         if (j && k) {
           const d = start + j * (cols + 1) + k,

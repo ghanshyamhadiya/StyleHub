@@ -4,53 +4,73 @@ const vertex = `
 attribute vec3 position;
 attribute vec2 normal, front, back;
 uniform vec2 rotation, scale, pivot;
-varying vec2 uvFront,uvBack;
+uniform float sway;
+uniform vec3 profile;
+varying vec2 uvFront,uvBack,uvSide;
+varying float visibility;
 varying float facing, light;
 void main(){
  vec2 side=vec2(rotation.x,rotation.y);
  vec2 depth=vec2(-rotation.y,rotation.x);
- float z=dot(position.xz,depth);
- gl_Position=vec4(vec2(dot(position.xz,side),position.y)-pivot, -z,1.); gl_Position.xy*=scale;
+ // The shoulder leads each turn. The lower fabric follows a little later.
+ float drape = 1.-smoothstep(-.5,.36,position.y);
+ float lag = sway * drape;
+ vec2 clothPosition = mat2(cos(lag),sin(lag),-sin(lag),cos(lag))*position.xz;
+ float z=dot(clothPosition,depth);
+ vec2 projected=vec2(dot(clothPosition,side),position.y+z*.035);
+ gl_Position=vec4((projected-pivot)*scale,-z,1.-z*.095);
  uvFront=front;uvBack=back;
  facing=normal.y;
+ visibility=dot(mat2(cos(lag),sin(lag),-sin(lag),cos(lag))*normal,depth);
+ uvSide=vec2(.5+position.z*profile.x,profile.y+(.5-position.y)*profile.z);
  light=.85+.17*max(0.,dot(normal,depth*.87-side*.5))+.08*max(0.,dot(normal,side));
 }`;
 const fragment = `
 precision highp float;
-uniform vec4 button;
-uniform float magnification;
-uniform sampler2D outsideFront,outsideBack;
-varying vec2 uvFront,uvBack;
+uniform vec2 texel, backTexel;
+uniform float cutout;
+uniform sampler2D outsideFront,outsideBack,profileView;
+varying vec2 uvFront,uvBack,uvSide;
+varying float visibility;
 varying float facing,light;
-vec3 cloth(sampler2D tex, vec2 uv){
+// Cloth colour, with the photograph's own coverage kept in alpha.
+vec4 cloth(sampler2D tex, vec2 uv){
  vec4 c=texture2D(tex,uv);
+ float cover=c.a;
  if(c.a<.65) c=texture2D(tex,uv+vec2(.027,0.));
  if(c.a<.65) c=texture2D(tex,uv-vec2(.036,0.));
  if(c.a<.65) c=texture2D(tex,vec2(.36,.45));
- return c.rgb;
+ return vec4(c.rgb,cover);
+}
+vec3 tap(sampler2D tex, vec2 uv, vec3 base){
+ vec4 c=texture2D(tex,uv);
+ return c.a<.65?base:c.rgb;
+}
+// Sample neighbouring fibres at native texture resolution.
+vec4 crisp(sampler2D tex, vec2 uv,vec2 texelSize){
+ vec4 c=cloth(tex,uv);
+ vec3 soft=.25*(tap(tex,uv+vec2(texelSize.x,0.),c.rgb)+tap(tex,uv-vec2(texelSize.x,0.),c.rgb)
+  +tap(tex,uv+vec2(0.,texelSize.y),c.rgb)+tap(tex,uv-vec2(0.,texelSize.y),c.rgb));
+ return vec4(clamp(c.rgb+.34*(c.rgb-soft),0.,1.),c.a);
 }
 void main(){
- vec3 color=mix(cloth(outsideBack,uvBack),cloth(outsideFront,uvFront),smoothstep(-.18,.18,facing));
-
- // Preserve a woven grain and a raised, cross-stitched rim at close range.
- float closeup=smoothstep(1.4,3.,magnification);
- vec2 weave=uvFront*vec2(1800.,2700.);
- color*=1.+.035*closeup*(cos(weave.x)+sin(weave.y+weave.x*.3));
- vec2 p=(uvFront-button.xy)*button.zw;
- float r=length(p);
- if(facing>.65 && r<1.15 && button.z>0.){
-   bool pearl=button.x<.512;
-   vec3 base=pearl?vec3(.91,.87,.79):vec3(.255,.161,.105);
-   vec3 thread=pearl?vec3(1.,.98,.93):vec3(.53,.38,.28);
-   float bevel=smoothstep(.66,.76,r)-smoothstep(.83,1.,r);
-   vec3 disc=base*(1.-.13*p.y)+bevel*(.08-.22*p.y)-.17*smoothstep(.88,1.,r);
-   disc=mix(disc,base*.28,1.-smoothstep(.112,.16,length(abs(p)-.245)));
-   float stitch=max(abs(abs(p.x)-abs(p.y)),max(abs(p.x),abs(p.y))-.2);
-   disc=mix(disc,thread,1.-smoothstep(.036,.092,stitch));
-   color=mix(color,disc,1.-smoothstep(.94,1.05,r));
- }
- gl_FragColor=vec4(color*light,1.);
+ if(visibility<-.06)discard;
+ vec4 cut=mix(crisp(outsideBack,uvBack,backTexel),crisp(outsideFront,uvFront,texel),smoothstep(-.18,.18,facing));
+ vec4 seam=texture2D(profileView,uvSide);
+ cut.rgb=mix(cut.rgb,seam.rgb,seam.a*(1.-smoothstep(.08,.64,abs(facing)))*(1.-cutout));
+ // Seen square on, the photograph's outline shapes the collar, shoulders and hems.
+ float alpha=mix(1.,smoothstep(.32,.73,cut.a),max(cutout,smoothstep(.91,.98,uvFront.y)));
+ if(alpha<.3) discard;
+ gl_FragColor=vec4(cut.rgb*light*alpha,alpha);
 }`;
+
+const aspect = (prefix: string) =>
+  prefix === "trousers-" ? 0.37 : prefix ? 0.83 : 0.96;
+// Pixels per garment height, and the garment's width, in a w by h frame.
+export function garmentUnit(prefix: string, w: number, h: number) {
+  const size = 0.955 * Math.min(h, w / aspect(prefix));
+  return { size, width: size * aspect(prefix) };
+}
 
 export function makeTurntable(
   canvas: HTMLCanvasElement,
@@ -83,15 +103,25 @@ export function makeTurntable(
     return;
   }
   gl.useProgram(program);
-  gl.uniform4fv(
-    gl.getUniformLocation(program, "button"),
-    prefix === "trousers-"
-      ? [125 / 240, 38.7 / 570, 240 / 5, 570 / 5]
-      : prefix === "shirt-"
-        ? [187 / 370, 125 / 406, 370 / 4, 406 / 4]
-        : [0, 0, 0, 0],
+  gl.uniform2f(
+    gl.getUniformLocation(program, "texel"),
+    1 / images[0].naturalWidth,
+    1 / images[0].naturalHeight,
   );
-  const magnification = gl.getUniformLocation(program, "magnification");
+  gl.uniform2f(
+    gl.getUniformLocation(program, "backTexel"),
+    1 / images[1].naturalWidth,
+    1 / images[1].naturalHeight,
+  );
+  const sway = gl.getUniformLocation(program, "sway");
+  gl.uniform3fv(
+    gl.getUniformLocation(program, "profile"),
+    prefix === "shirt-"
+      ? [1.74, 0.04, 0.9]
+      : prefix === "trousers-"
+        ? [2.28, 0.04, 0.91]
+        : [1.04, 0.074, 0.86],
+  );
   gl.enable(gl.DEPTH_TEST);
   const { vertices, indices } = garmentMesh(prefix);
   for (const [target, data] of [
@@ -118,20 +148,47 @@ export function makeTurntable(
     gl.bindTexture(gl.TEXTURE_2D, texture);
     for (const key of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
       gl.texParameteri(gl.TEXTURE_2D, key, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    for (const key of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+      gl.texParameteri(gl.TEXTURE_2D, key, gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
     gl.uniform1i(
-      gl.getUniformLocation(program, i ? "outsideBack" : "outsideFront"),
+      gl.getUniformLocation(
+        program,
+        ["outsideFront", "outsideBack", "profileView"][i],
+      ),
       i,
     );
   });
-  const pivot = gl.getUniformLocation(program, "pivot");
+  const pivot = gl.getUniformLocation(program, "pivot"),
+    cutout = gl.getUniformLocation(program, "cutout");
   const scale = gl.getUniformLocation(program, "scale"),
     rotation = gl.getUniformLocation(program, "rotation");
   return {
     dispose,
-    draw(angle: number, x: number, y: number, zoom: number) {
-      const dpr = Math.min(2, window.devicePixelRatio);
+    // Depth of the front surface nearest a point on the garment.
+    depth(x: number, y: number) {
+      let best = Infinity,
+        z = 0;
+      for (let i = 0; i < vertices.length; i += 9) {
+        if (vertices[i + 2] <= 0) continue;
+        const d = (vertices[i] - x) ** 2 + (vertices[i + 1] - y) ** 2;
+        if (d < best) {
+          best = d;
+          z = vertices[i + 2];
+        }
+      }
+      return z;
+    },
+    draw(
+      angle: number,
+      x: number,
+      y: number,
+      zoom: number,
+      stretch: number,
+      lag: number,
+    ) {
+      gl.uniform1f(sway, lag);
+      const dpr = Math.min(2.5, Math.max(1.5, window.devicePixelRatio));
       const w = Math.round(canvas.clientWidth * dpr),
         h = Math.round(canvas.clientHeight * dpr);
       if (!w || !h) return;
@@ -141,12 +198,16 @@ export function makeTurntable(
       }
       gl.viewport(0, 0, w, h);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      const size =
-        1.96 *
-        Math.min(h, w / (prefix === "trousers-" ? 0.37 : prefix ? 0.83 : 0.96));
-      gl.uniform2f(scale, (zoom * size) / w, (zoom * size) / h);
+      const size = 2 * zoom * garmentUnit(prefix, w, h).size;
+      gl.uniform2f(
+        scale,
+        (size * (1 - stretch)) / w,
+        (size * (1 + stretch)) / h,
+      );
       gl.uniform2f(pivot, x, y);
-      gl.uniform1f(magnification, zoom);
+      // Side on, the mesh fills in what the flat photograph cannot show.
+      const square = (Math.abs(Math.cos(angle)) - 0.55) / 0.35;
+      gl.uniform1f(cutout, Math.max(0, Math.min(1, square)));
       gl.uniform2f(rotation, Math.cos(angle), Math.sin(angle));
       gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
     },
