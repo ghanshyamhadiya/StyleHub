@@ -23,6 +23,7 @@ import {
   finishProductTransition,
 } from "./product-transition";
 import ColorCarousel from "./ColorCarousel";
+import { ProductRotation } from "./Construction";
 import Garment from "./Garment";
 import "./catalog.css";
 
@@ -382,6 +383,7 @@ export default function Catalog({
           </details>
         </div>
       </section>
+      <ProductRotation product={product} key={product} />
       <div className="pair">
         <h2>
           Wear <em>it with</em>

@@ -1,12 +1,12 @@
-import { garmentMesh } from "./garment-model";
+import { profileMesh } from "./profile-mesh";
 
 const vertex = `
 attribute vec3 position;
-attribute vec2 normal, front, back;
+attribute vec2 normal, front, back, rightUV, leftUV;
 uniform vec2 rotation, scale, pivot;
 uniform float sway;
-uniform vec3 profile;
-varying vec2 uvFront,uvBack,uvSide;
+
+varying vec2 uvFront,uvBack,uvSide,uvOther;
 varying float visibility;
 varying float facing, light;
 void main(){
@@ -22,15 +22,16 @@ void main(){
  uvFront=front;uvBack=back;
  facing=normal.y;
  visibility=dot(mat2(cos(lag),sin(lag),-sin(lag),cos(lag))*normal,depth);
- uvSide=vec2(.5+position.z*profile.x,profile.y+(.5-position.y)*profile.z);
+ uvSide=rightUV;uvOther=leftUV;
  light=.85+.17*max(0.,dot(normal,depth*.87-side*.5))+.08*max(0.,dot(normal,side));
 }`;
 const fragment = `
 precision highp float;
 uniform vec2 texel, backTexel;
 uniform float cutout;
-uniform sampler2D outsideFront,outsideBack,profileView;
-varying vec2 uvFront,uvBack,uvSide;
+uniform sampler2D outsideFront,outsideBack,profileView,otherView;
+uniform float direction;
+varying vec2 uvFront,uvBack,uvSide,uvOther;
 varying float visibility;
 varying float facing,light;
 // Cloth colour, with the photograph's own coverage kept in alpha.
@@ -56,16 +57,29 @@ vec4 crisp(sampler2D tex, vec2 uv,vec2 texelSize){
 void main(){
  if(visibility<-.06)discard;
  vec4 cut=mix(crisp(outsideBack,uvBack,backTexel),crisp(outsideFront,uvFront,texel),smoothstep(-.18,.18,facing));
- vec4 seam=texture2D(profileView,uvSide);
- cut.rgb=mix(cut.rgb,seam.rgb,seam.a*(1.-smoothstep(.08,.64,abs(facing)))*(1.-cutout));
- // Seen square on, the photograph's outline shapes the collar, shoulders and hems.
- float alpha=mix(1.,smoothstep(.32,.73,cut.a),max(cutout,smoothstep(.91,.98,uvFront.y)));
+ vec4 seam=mix(texture2D(otherView,uvOther),texture2D(profileView,uvSide),direction);
+ // Anchor each cardinal view to its own photograph, wrapping around the
+ // far edge first so fast turns do not dissolve through a double silhouette.
+ float sideWeight=1.-smoothstep(.34,.96,abs(facing));
+ float blend=mix(sideWeight,1.-cutout,abs(2.*cutout-1.));
+ blend=mix(blend,1.-cutout,.28);
+ vec3 rgb=mix(cut.rgb,seam.rgb,blend*seam.a);
+ float alpha=smoothstep(.24,.68,mix(cut.a,seam.a,blend));
  if(alpha<.3) discard;
+ cut.rgb=rgb;
  gl_FragColor=vec4(cut.rgb*light*alpha,alpha);
 }`;
 
 const aspect = (prefix: string) =>
-  prefix === "trousers-" ? 0.37 : prefix ? 0.83 : 0.96;
+  prefix === "trousers-"
+    ? 0.4
+    : prefix === "shirt-"
+      ? 0.84
+      : prefix === "cap"
+        ? 1.68
+        : prefix
+          ? 1.12
+          : 0.96;
 // Pixels per garment height, and the garment's width, in a w by h frame.
 export function garmentUnit(prefix: string, w: number, h: number) {
   const size = 0.955 * Math.min(h, w / aspect(prefix));
@@ -110,20 +124,13 @@ export function makeTurntable(
   );
   gl.uniform2f(
     gl.getUniformLocation(program, "backTexel"),
-    1 / images[1].naturalWidth,
-    1 / images[1].naturalHeight,
+    1 / images[2].naturalWidth,
+    1 / images[2].naturalHeight,
   );
   const sway = gl.getUniformLocation(program, "sway");
-  gl.uniform3fv(
-    gl.getUniformLocation(program, "profile"),
-    prefix === "shirt-"
-      ? [1.74, 0.04, 0.9]
-      : prefix === "trousers-"
-        ? [2.28, 0.04, 0.91]
-        : [1.04, 0.074, 0.86],
-  );
+  const direction = gl.getUniformLocation(program, "direction");
   gl.enable(gl.DEPTH_TEST);
-  const { vertices, indices } = garmentMesh(prefix);
+  const { vertices, indices } = profileMesh(images);
   for (const [target, data] of [
     [gl.ARRAY_BUFFER, vertices],
     [gl.ELEMENT_ARRAY_BUFFER, indices],
@@ -134,14 +141,21 @@ export function makeTurntable(
     gl.bufferData(target, data, gl.STATIC_DRAW);
   }
   let offset = 0;
-  for (const name of ["position", "normal", "front", "back"]) {
+  for (const name of [
+    "position",
+    "normal",
+    "front",
+    "back",
+    "rightUV",
+    "leftUV",
+  ]) {
     const attr = gl.getAttribLocation(program, name),
       size = name === "position" ? 3 : 2;
     gl.enableVertexAttribArray(attr);
-    gl.vertexAttribPointer(attr, size, gl.FLOAT, false, 36, offset);
+    gl.vertexAttribPointer(attr, size, gl.FLOAT, false, 52, offset);
     offset += size * 4;
   }
-  images.forEach((image, i) => {
+  [images[0], images[2], images[1], images[3]].forEach((image, i) => {
     const texture = gl.createTexture()!;
     textures.push(texture);
     gl.activeTexture(gl.TEXTURE0 + i);
@@ -154,7 +168,7 @@ export function makeTurntable(
     gl.uniform1i(
       gl.getUniformLocation(
         program,
-        ["outsideFront", "outsideBack", "profileView"][i],
+        ["outsideFront", "outsideBack", "profileView", "otherView"][i],
       ),
       i,
     );
@@ -169,7 +183,7 @@ export function makeTurntable(
     depth(x: number, y: number) {
       let best = Infinity,
         z = 0;
-      for (let i = 0; i < vertices.length; i += 9) {
+      for (let i = 0; i < vertices.length; i += 13) {
         if (vertices[i + 2] <= 0) continue;
         const d = (vertices[i] - x) ** 2 + (vertices[i + 1] - y) ** 2;
         if (d < best) {
@@ -206,7 +220,8 @@ export function makeTurntable(
       );
       gl.uniform2f(pivot, x, y);
       // Side on, the mesh fills in what the flat photograph cannot show.
-      const square = (Math.abs(Math.cos(angle)) - 0.55) / 0.35;
+      const square = Math.cos(angle) ** 2;
+      gl.uniform1f(direction, Math.sin(angle) > 0 ? 1 : 0);
       gl.uniform1f(cutout, Math.max(0, Math.min(1, square)));
       gl.uniform2f(rotation, Math.cos(angle), Math.sin(angle));
       gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);

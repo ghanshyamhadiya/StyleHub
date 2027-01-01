@@ -64,7 +64,7 @@ export function useTurntable(
       viewer.querySelectorAll<HTMLImageElement>(":scope > img"),
     );
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const stops = points[prefix];
+    const stops = points[prefix] ?? [[0, 0]];
     // The macro photo sits on the emptier side of the garment.
     const side = stops[0][0] > 0.2 ? -1 : 1;
     viewer.dataset.side = side > 0 ? "right" : "left";
@@ -99,8 +99,13 @@ export function useTurntable(
       const travel = rect.height - stage.offsetHeight;
       const progress =
         travel > 1 ? Math.max(0, Math.min(1, -rect.top / travel)) : 0;
-      const span = 0.5 / (steps - 1);
-      if (free && Math.abs(progress - dragProgress) > 0.018) {
+      const span = steps > 1 ? 0.5 / (steps - 1) : 1;
+      if (
+        travel > 1 &&
+        steps &&
+        free &&
+        Math.abs(progress - dragProgress) > 0.018
+      ) {
         free = false;
         offset = 0;
       }
@@ -113,6 +118,7 @@ export function useTurntable(
           : Math.max(0, selected);
       setStep(step);
       const inspect =
+        steps > 0 &&
         (travel > 1 ? progress > 0.32 && progress < 0.97 : selected >= 0) &&
         !free;
       const cw = canvas.clientWidth,
@@ -122,7 +128,9 @@ export function useTurntable(
       // Turn the inspected detail a little towards the viewer.
       const yaw = inspect && model ? clamp(-tx * 2.2, 0.3) : 0;
       const goal =
-        (travel > 1 ? Math.min(1, progress / 0.32) * circle : 0) + yaw + offset;
+        (travel > 1 ? Math.min(1, progress / (steps ? 0.32 : 1)) * circle : 0) +
+        yaw +
+        offset;
       const zoomGoal = inspect ? stopZoom : spinZoom;
       // Step aside for the macro photo as far as the frame allows.
       const room = Math.max(
@@ -177,7 +185,7 @@ export function useTurntable(
           (1 - stretch);
       const hy =
         ch / 2 - (py.x + depth * 0.035 - bob.x) * scale * (1 + stretch);
-      const r = loupe.offsetWidth / 2;
+      const r = (loupe?.offsetWidth ?? 0) / 2;
       const lx = side > 0 ? viewer.clientWidth - r : r;
       const ly = Math.max(r, Math.min(viewer.clientHeight - r, hy));
       const reach =
@@ -214,6 +222,7 @@ export function useTurntable(
       const frame = Math.round(around * photos.length) % photos.length;
       photos.forEach((img, i) => img.classList.toggle("active", frame === i));
       viewer.setAttribute("aria-valuenow", String(Math.round(around * 360)));
+      viewer.style.setProperty("--turn", Math.round(around * 360) + "deg");
       if (!resting) schedule();
     }
     function schedule() {
@@ -226,7 +235,11 @@ export function useTurntable(
     }
     function init() {
       if (disposed) return;
-      model = makeTurntable(canvas, prefix, [photos[0], photos[4], photos[2]]);
+      try {
+        model = makeTurntable(canvas, prefix, photos);
+      } catch {
+        model = undefined;
+      }
       depths = stops.map(([x, y]) => model?.depth(x, y) ?? 0);
       viewer.classList.toggle("rendered", !!model);
       schedule();
@@ -235,11 +248,7 @@ export function useTurntable(
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
         observer.disconnect();
-        Promise.all([
-          photos[0].decode(),
-          photos[4].decode(),
-          photos[2].decode(),
-        ])
+        Promise.all(photos.map((photo) => photo.decode()))
           .then(init)
           .catch(() => {
             /* Keep the photo viewer available. */

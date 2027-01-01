@@ -323,3 +323,25 @@
     min-height: 240px;
   }
 }
+.drop .construction.studio {
+  --glow: #655f54;
+  background: #282621;
+}
+.turntable img.reverse {
+  transform: scaleX(-1);
+}
+.studio .craftNotes small {
+  display: block;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  margin-bottom: 1rem;
+}
+.studio .craftIntro h2 {
+  overflow-wrap: anywhere;
+}
+@media (min-height: 481px) and (prefers-reduced-motion: no-preference) {
+  .drop .construction.studio {
+    min-height: 210svh;
+  }
+}
