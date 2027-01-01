@@ -183,6 +183,23 @@ async function main() {
     const result = await paid();
     assert.equal(result.refundRequired, true);
   };
+  cases["payment setup cannot overwrite a previous provider or revive a released hold"] = async () => {
+    const { bindPayment } = await import("../src/lib/services/payment.service");
+    let reference: string | null = null;
+    reset.push(
+      stubMethod(Order, "updateOne", async (query: any, update: any) => {
+        assert.equal(query.inventoryState.$ne, "released");
+        assert.equal(query.paymentStatus, "pending");
+        assert.equal(query.stripePaymentIntentId, null);
+        if (reference !== query.razorpayOrderId) return { matchedCount: 0 };
+        reference = update.$set.razorpayOrderId;
+        return { matchedCount: 1 };
+      }),
+    );
+    assert.equal(await bindPayment("o", "razorpay", "first"), true);
+    assert.equal(await bindPayment("o", "razorpay", "second"), false);
+    assert.equal(reference, "first");
+  };
   for (const [name, test] of Object.entries(cases)) {
     stock = 1;
     writes = 0;

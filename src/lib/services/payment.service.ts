@@ -111,3 +111,21 @@ export async function recordPayment(event: {
   }
   return order;
 }
+
+// Publish only one provider reference even when two checkout tabs race.
+export async function bindPayment(orderId: string, provider: "razorpay" | "stripe", id: string) {
+  const field = provider === "stripe" ? "stripePaymentIntentId" : "razorpayOrderId";
+  const result = await Order.updateOne(
+    {
+      _id: orderId,
+      paymentStatus: "pending",
+      orderStatus: "pending",
+      inventoryState: { $ne: "released" },
+      razorpayOrderId: null,
+      stripePaymentIntentId: null,
+      $or: [{ holdUntil: null }, { holdUntil: { $gt: new Date() } }],
+    },
+    { $set: { [field]: id } },
+  );
+  return result.matchedCount === 1;
+}

@@ -1,3 +1,4 @@
+import { bindPayment } from "@/lib/services/payment.service";
 import { z } from "zod";
 import { apiSuccess } from "@/lib/api";
 import { withVerifiedUser } from "@/lib/api-helpers";
@@ -17,6 +18,7 @@ export const POST = withVerifiedUser(async (request, { user }) => {
       !order ||
       order.user.toString() !== user.id ||
       order.paymentMethod === "cod" ||
+      order.razorpayOrderId ||
       order.paymentStatus !== "pending" ||
       order.orderStatus !== "pending" ||
       order.inventoryState === "released" ||
@@ -25,17 +27,19 @@ export const POST = withVerifiedUser(async (request, { user }) => {
       return Response.json({ success: false, message: "Order not found" }, { status: 404 });
     }
 
-    const intent = await getStripe().paymentIntents.create({
-      amount: Math.round(order.total * 100),
-      currency: "inr",
-      metadata: {
-        orderId: order._id.toString(),
-        orderNumber: order.orderNumber,
-      },
-    });
+    const intent = order.stripePaymentIntentId
+      ? await getStripe().paymentIntents.retrieve(order.stripePaymentIntentId)
+      : await getStripe().paymentIntents.create({
+          amount: Math.round(order.total * 100),
+          currency: "inr",
+          metadata: {
+            orderId: order._id.toString(),
+            orderNumber: order.orderNumber,
+          },
+        });
 
-    order.stripePaymentIntentId = intent.id;
-    await order.save();
+    if (!order.stripePaymentIntentId && !(await bindPayment(orderId, "stripe", intent.id)))
+      return Response.json({ message: "Checkout changed. Reload your order." }, { status: 409 });
 
     return apiSuccess({ clientSecret: intent.client_secret });
   } catch {
