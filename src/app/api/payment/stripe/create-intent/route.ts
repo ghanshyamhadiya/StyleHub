@@ -13,7 +13,15 @@ export const POST = withVerifiedUser(async (request, { user }) => {
     await connectDB();
 
     const order = await Order.findById(orderId);
-    if (!order || order.user.toString() !== user.id) {
+    if (
+      !order ||
+      order.user.toString() !== user.id ||
+      order.paymentMethod === "cod" ||
+      order.paymentStatus !== "pending" ||
+      order.orderStatus !== "pending" ||
+      order.inventoryState === "released" ||
+      (order.holdUntil && order.holdUntil <= new Date())
+    ) {
       return Response.json({ success: false, message: "Order not found" }, { status: 404 });
     }
 
@@ -30,8 +38,8 @@ export const POST = withVerifiedUser(async (request, { user }) => {
     await order.save();
 
     return apiSuccess({ clientSecret: intent.client_secret });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to create payment intent";
+  } catch {
+    const message = "Failed to create payment intent";
     return Response.json({ success: false, message }, { status: 400 });
   }
 });

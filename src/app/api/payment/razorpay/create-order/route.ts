@@ -13,7 +13,16 @@ export const POST = withVerifiedUser(async (request, { user }) => {
     await connectDB();
 
     const order = await Order.findById(orderId).populate("user", "name email");
-    if (!order || order.user._id.toString() !== user.id || order.paymentStatus !== "pending") {
+    if (
+      !order ||
+      order.user._id.toString() !== user.id ||
+      order.paymentStatus !== "pending" ||
+      order.paymentMethod === "cod" ||
+      order.paymentStatus !== "pending" ||
+      order.orderStatus !== "pending" ||
+      order.inventoryState === "released" ||
+      (order.holdUntil && order.holdUntil <= new Date())
+    ) {
       return Response.json({ success: false, message: "Invalid order" }, { status: 400 });
     }
 
@@ -36,8 +45,8 @@ export const POST = withVerifiedUser(async (request, { user }) => {
       customerName: order.user.name,
       customerEmail: order.user.email,
     });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to create Razorpay order";
+  } catch {
+    const message = "Failed to create Razorpay order";
     return Response.json({ success: false, message }, { status: 400 });
   }
 });
