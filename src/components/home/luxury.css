@@ -1,0 +1,498 @@
+.drop.luxury {
+  --paper: #fbf8f3;
+  --g: 2.5vw;
+  --bar: clamp(60px, 6.5vw, 106px);
+  color: #191511;
+  font-size: clamp(14px, 1.38vw, 24px);
+}
+.luxury :is(section, div)[id] {
+  scroll-margin-top: var(--bar);
+}
+.drop.luxury#top > header {
+  display: grid;
+  position: sticky;
+  top: 0;
+  min-height: 0;
+  height: var(--bar);
+  margin-bottom: calc(-1 * var(--bar));
+  padding: 0 var(--g);
+  z-index: 12;
+  color: white;
+  transition:
+    color 0.4s,
+    background 0.4s;
+  text-shadow: 0 1px 6px #0007;
+}
+.drop.luxury#top.past > header {
+  background: var(--paper);
+  color: #211a17;
+  text-shadow: none;
+}
+.drop.luxury .logo {
+  font:
+    400 clamp(30px, 4.1vw, 76px) / 1 var(--brand),
+    serif;
+  letter-spacing: -0.065em;
+}
+.luxury > header nav {
+  font-size: inherit;
+  gap: 2.4vw;
+  letter-spacing: 0;
+}
+.luxury .tools {
+  font-size: 1.15em;
+  gap: 1.7vw;
+}
+.luxury .tools button {
+  min-height: 42px;
+}
+.luxury .living {
+  height: min(62vw, 96svh);
+  min-height: 440px;
+  background: #281910;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.luxury .living img,
+.living:after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.luxury .living img {
+  object-position: 72% 30%;
+  transform: translateY(var(--scroll, 0));
+  transition: opacity 1.4s;
+}
+.living img[data-active="false"] {
+  opacity: 0;
+}
+.living:after {
+  content: "";
+  background:
+    linear-gradient(#10090061, transparent 23%),
+    linear-gradient(90deg, #14080050, transparent 58%);
+}
+.livingCopy {
+  position: absolute;
+  left: 4.5vw;
+  top: 52%;
+  translate: 0 -50%;
+}
+.luxury .living h1 {
+  font-size: min(7.7vw, 12svh);
+  line-height: 0.88;
+  margin-bottom: 0.45em;
+  animation: arrive 1s ease-out;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.luxury .living em,
+.morning em {
+  font-size: 1.22em;
+}
+.luxury .ink {
+  display: inline-block;
+  border-bottom: 1px solid;
+  font-weight: 500;
+  transition: opacity 0.3s;
+}
+.luxury .ink:hover {
+  opacity: 0.72;
+}
+.luxury .switcher {
+  position: absolute;
+  bottom: 2%;
+  left: 4.5vw;
+  display: flex;
+  align-items: center;
+}
+.luxury :is(.switcher, .railDots) button {
+  width: 34px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+.luxury :is(.switcher, .railDots) span {
+  display: block;
+  background: currentColor;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  opacity: 0.4;
+}
+.luxury [aria-pressed="true"] span {
+  opacity: 1;
+}
+.luxury .editRail {
+  padding: 2vw var(--g);
+}
+.editRail > div {
+  display: flex;
+  justify-content: space-between;
+}
+.luxury .editRail h2 {
+  font: 600 1.12em var(--field-text);
+  letter-spacing: 0.04em;
+}
+.editItem {
+  width: 25%;
+  padding: 0 0.5vw;
+  font-size: 0.94em;
+}
+.editItem > button {
+  width: 100%;
+  text-align: left;
+}
+.luxury .editItem .garment {
+  height: 27vw;
+  margin: 1vw 0;
+  transition:
+    transform 0.5s,
+    filter 0.4s;
+}
+.editItem button:hover img {
+  transform: scale(1.035);
+}
+.luxury .editItem .tones {
+  margin: 0.4em 0 0 -5px;
+}
+.luxury .editItem .tones span {
+  width: clamp(16px, 1.4vw, 25px);
+  box-shadow: inset 0 0 0 1px #231a151c;
+}
+.editRail .railDots {
+  display: none;
+}
+.morning,
+.journal > div {
+  display: grid;
+  grid-template-columns: 58% 1fr;
+}
+.luxury .morning > img {
+  height: 61vw;
+  object-position: 50% 6%;
+}
+.morning > div {
+  padding: 3vw 2vw 0 3vw;
+}
+.luxury .morning div img {
+  height: 27vw;
+}
+.luxury .morning h2 {
+  font-size: 6.8vw;
+  line-height: 0.95;
+  margin: 2vw 0;
+}
+.drop.luxury .departments {
+  border-block: 1px solid #39322b99;
+  margin: 1.6vw var(--g) 2.7vw;
+  padding: 1.4vw 0;
+  justify-content: space-evenly;
+  text-transform: uppercase;
+  font-size: 2vw;
+  letter-spacing: 0.16em;
+}
+.departments a + a:before {
+  content: "/";
+  margin-right: 10vw;
+}
+.luxury .tailoring {
+  display: grid;
+  grid-template-columns: 66% auto;
+  background: #cedaeb;
+  align-items: center;
+}
+.luxury .tailoring img {
+  height: 33vw;
+  mask-image: linear-gradient(90deg, black 78%, transparent);
+}
+.luxury .tailoring h2 {
+  font-size: 5.6vw;
+  line-height: 0.88;
+}
+.tailoring button.ink {
+  margin: 1.2vw 0 2.2vw;
+}
+.tailoring p {
+  font-size: 0.92em;
+}
+.tailoring span {
+  margin-left: 2vw;
+}
+.journal {
+  margin: 1.5vw var(--g);
+}
+.luxury .journal > h2 {
+  font-size: 6vw;
+  margin-bottom: 1.6vw;
+}
+.journal > div {
+  gap: 2.5vw;
+}
+.luxury .journal img {
+  height: 26vw;
+  margin-bottom: 0.6vw;
+}
+.luxury #about {
+  align-items: center;
+  margin-top: 3vw;
+}
+.luxury #about img {
+  height: 17vw;
+  object-position: center 58%;
+  margin: 0;
+}
+.luxury #about div {
+  padding-left: 3vw;
+}
+.luxury #about h2 {
+  font-size: 4.4vw;
+}
+#about p {
+  font-size: 1.95vw;
+  font-style: italic;
+  line-height: 1.24;
+  margin-top: 1.5vw;
+}
+.services {
+  margin: 0 var(--g);
+  border-top: 1px solid #211a1750;
+  display: flex;
+  padding: 2vw 0;
+  font-size: 0.92em;
+}
+.services button {
+  flex: 1;
+  line-height: 1.1;
+}
+.services button + button {
+  border-left: 1px solid #211a1780;
+}
+.drop.luxury#top footer.espresso {
+  background: #211a17;
+  color: var(--paper);
+  display: grid;
+  grid-template-columns: 54% 1fr;
+  gap: 2vw;
+  padding: 3vw 4vw;
+  margin: 0;
+  font-size: clamp(13px, 1.22vw, 22px);
+  align-items: start;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.espresso > div {
+  display: flex;
+  gap: 6vw;
+}
+.espresso > div > div {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+}
+.drop.luxury .espresso .logo {
+  font-size: 7.5vw;
+}
+.espresso form {
+  grid-area: 1/2/3;
+  border-left: 1px solid #fff8;
+  padding-left: 5vw;
+}
+.espresso form div {
+  display: flex;
+  border-bottom: 1px solid;
+  padding: 0.65em 0;
+  margin: 1em 0;
+}
+.espresso input {
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  font: inherit;
+}
+.espresso input::placeholder {
+  color: #fff9;
+}
+@media (max-width: 900px) {
+  .drop.luxury#top > header nav,
+  .luxury .tools [aria-label="Saved"] {
+    display: none;
+  }
+  .luxury .tools {
+    grid-column: 3;
+    gap: 3vw;
+    font-size: 18px;
+  }
+  .luxury .tools .mobileMenu {
+    display: block;
+    position: absolute;
+    left: var(--g);
+  }
+  .luxury .living {
+    min-height: 0;
+    height: 64vw;
+  }
+  .luxury .living h1 {
+    font-size: 8.6vw;
+  }
+}
+@media (max-width: 680px) {
+  .drop.luxury {
+    --bar: 48px;
+    --g: 4vw;
+    font-size: clamp(12px, 3.5vw, 17px);
+  }
+  .luxury .living {
+    height: 72vw;
+  }
+  .luxury .living img {
+    object-position: 84% center;
+  }
+  .luxury .living img:nth-child(2) {
+    object-position: 69% center;
+  }
+  .luxury .livingCopy {
+    top: 56%;
+  }
+  .luxury .living h1 {
+    font-size: 9vw;
+  }
+  .luxury .switcher {
+    bottom: 0;
+  }
+  .luxury .switcher button {
+    width: 28px;
+    height: 32px;
+    font-size: 11px;
+  }
+  .luxury .editRail {
+    padding: 3vw var(--g) 0;
+  }
+  .editRail > div:nth-child(2) {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+  .editItem {
+    flex: none;
+    width: 50%;
+    padding: 0 2vw;
+    scroll-snap-align: start;
+  }
+  .luxury .editItem .garment {
+    height: 43vw;
+  }
+  .editRail .railDots {
+    display: flex;
+    justify-content: center;
+  }
+  .luxury .railDots button {
+    height: 30px;
+    width: 26px;
+  }
+  .luxury .morning {
+    display: block;
+    position: relative;
+    background: #201915;
+    color: white;
+  }
+  .luxury .morning > img {
+    height: 44vw;
+    width: 68%;
+    object-position: 50% 5%;
+    mask-image: linear-gradient(90deg, black 78%, transparent);
+  }
+  .morning > div {
+    position: absolute;
+    right: 2vw;
+    top: 50%;
+    translate: 0 -50%;
+    padding: 0;
+  }
+  .morning div img {
+    display: none;
+  }
+  .luxury .morning h2 {
+    font-size: 7.6vw;
+  }
+  .drop.luxury .departments {
+    font: 500 6vw var(--field-display);
+    text-transform: none;
+    letter-spacing: -0.025em;
+  }
+  .departments a + a:before {
+    margin-right: 6vw;
+  }
+  .luxury .tailoring {
+    font-size: 3vw;
+    grid-template-columns: 63% auto;
+  }
+  .luxury .tailoring h2 {
+    font-size: 6.7vw;
+  }
+  .luxury .tailoring img {
+    height: 40vw;
+  }
+  .luxury .journal > h2 {
+    font-size: 7.2vw;
+  }
+  .luxury .journal img {
+    height: 29vw;
+  }
+  .luxury #about img {
+    height: 21vw;
+  }
+  .luxury #about h2 {
+    font-size: 5.2vw;
+  }
+  .luxury #about p {
+    font-size: 3.1vw;
+  }
+  .luxury #about div {
+    padding: 0;
+  }
+  .services {
+    font-size: 3vw;
+    padding: 3.5vw 0;
+  }
+  .drop.luxury#top footer.espresso {
+    grid-template-columns: 1fr;
+    gap: 5vw;
+    padding: 5vw 4vw 8vw;
+  }
+  .drop.luxury .espresso .logo {
+    font-size: 12vw;
+  }
+  .espresso form {
+    grid-area: 2/1;
+    border: 0;
+    padding: 0;
+  }
+  .espresso input {
+    font-size: 16px;
+  }
+  .espresso > div {
+    justify-content: space-between;
+    gap: 1vw;
+    line-height: 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.luxury),
+  .luxury * {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

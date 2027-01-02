@@ -1,22 +1,14 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import Construction from "./Construction";
-import FieldShowcase, { featured } from "./FieldShowcase";
-import { Cormorant_Garamond, DM_Sans } from "next/font/google";
+import Editorial, { featured } from "./Editorial";
+import { Cormorant_Garamond, DM_Sans, Bodoni_Moda } from "next/font/google";
 import Curtain from "./Curtain";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowUpRight,
-  Heart,
-  Search,
-  ShoppingBag,
-  X,
-  Menu,
-  Plus,
-} from "lucide-react";
+import { ArrowUpRight, Heart, Search, ShoppingBag, X, Menu, Plus } from "lucide-react";
 import "./drop.css";
+import "./luxury.css";
 
 import {
   collection,
@@ -43,7 +35,13 @@ const textFace = DM_Sans({
   variable: "--field-text",
   display: "swap",
 });
-const outfit = [1, 4];
+const brand = Bodoni_Moda({
+  adjustFontFallback: false,
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--brand",
+});
+const outfit = [6, 12];
 const help = [
   [
     "How do I choose a fit?",
@@ -98,9 +96,10 @@ export default function Drop({
     let stopped = false;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const files = [
-      "atelier",
+      "day",
+      "night",
       "stripe",
-      "look",
+
       ...[...outfit, ...featured].map((i) => collection[i].id),
     ];
     let count = 0;
@@ -175,11 +174,13 @@ export default function Drop({
     const node = hero.current;
     if (!node) return () => cancelAnimationFrame(load);
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const scroll = () =>
+    const scroll = () => {
+      node.closest("main")?.classList.toggle("past", scrollY > 48);
       node.style.setProperty(
         "--scroll",
         motion.matches ? "0px" : Math.min(scrollY, innerHeight) * 0.18 + "px",
       );
+    };
     scroll();
     window.addEventListener("scroll", scroll, { passive: true });
     return () => {
@@ -212,7 +213,7 @@ export default function Drop({
         document.querySelector<HTMLImageElement>(
           panel
             ? `dialog [data-product="${i}"] img`
-            : `:is(.match,.fieldPiece)[data-product="${i}"] img`,
+            : `:is(.match,.fieldPiece,.editItem)[data-product="${i}"] img`,
         );
       beginProductTransition(collection[i].id, source);
       router.push(
@@ -262,8 +263,8 @@ export default function Drop({
       ) : (
         <>
           <Link href="/products">Shop</Link>
-          <Link href="/products?gender=men">Men</Link>
           <Link href="/products?gender=women">Women</Link>
+          <Link href="/products?gender=men">Men</Link>
         </>
       )}
       <a href={shop ? "/#about" : "#about"}>About</a>
@@ -305,7 +306,7 @@ export default function Drop({
   const header = (
     <header>
       <a className="logo" href={shop ? "/" : "#top"}>
-        STYLEHUB
+        {shop ? "STYLEHUB" : "StyleHub"}
       </a>
       <nav>{nav}</nav>
       <div className="tools">
@@ -340,7 +341,7 @@ export default function Drop({
       {!dismissed && <Curtain progress={progress} />}
       <main
         aria-busy={!revealed}
-        className={`drop ${display.variable} ${textFace.variable}`}
+        className={`drop ${shop ? "" : "luxury"} ${brand.variable} ${display.variable} ${textFace.variable}`}
         id="top"
       >
         {shop ? (
@@ -378,133 +379,30 @@ export default function Drop({
         ) : (
           <>
             {header}
-            <section className="campaign" ref={hero}>
-              <img
-                className="heroPhoto"
-                src={photo("atelier")}
-                alt="Olive field jacket layered over a cream knit polo"
-                fetchPriority="high"
-              />
-              <div className="headline">
-                <small>Collection N° 01</small>
-                <h1>The Field Edit</h1>
-                {standalone ? (
-                  <button
-                    className="under"
-                    onClick={() => setPanel("All products")}
-                  >
-                    Explore the collection <ArrowUpRight />
-                  </button>
-                ) : (
-                  <Link className="under" href="/products">
-                    Explore the collection <ArrowUpRight />
-                  </Link>
-                )}
-              </div>
-              <a className="lookLink" href="#featured">
-                Discover the pieces ↓
-              </a>
-            </section>
-            <FieldShowcase
+            <Editorial
+              hero={hero}
+              running={dismissed && !panel}
               tones={tones}
-              open={openProduct}
               swatches={swatches}
-            />
-            <section className="outfit" id="look" aria-label="Shop the look">
-              <div className="portrait">
-                <img
-                  src={photo("look")}
-                  alt="A washed black tee worn with sand cargo pants"
-                />
-                {outfit.map((i, n) => (
-                  <button
-                    key={i}
-                    className={"pin pin" + n}
-                    aria-label={"View " + collection[i].name}
-                    onClick={() => openProduct(i)}
-                  >
-                    <span>0{n + 1}</span>
-                  </button>
-                ))}
-              </div>
-              <div className="lookTitle">
-                <h2>Shop the look</h2>
-                <button
-                  className="under"
-                  onClick={() => {
-                    setSize("");
-                    setPanel("Shop the look");
-                  }}
-                >
-                  Add both <Plus />
-                </button>
-              </div>
-              {outfit.map((i, n) => (
-                <article data-product={i} className={"match match" + n} key={i}>
-                  <button className="matchImage" onClick={() => openProduct(i)}>
-                    <Garment index={i} tone={tones[i]} />
-                  </button>
-                  <div>
-                    <small>
-                      0{n + 1} &nbsp; / &nbsp; {tones[i]}
-                    </small>
-                    <h3>
-                      <button onClick={() => openProduct(i)}>
-                        {collection[i].name} <ArrowUpRight />
-                      </button>
-                    </h3>
-                    <p>{price(collection[i].price)}</p>
-                    {swatches(i)}
-                  </div>
-                </article>
-              ))}
-            </section>
-            <Construction
-              open={(index, image) => {
-                chooseTone(index, collection[index].tones[0]);
-                openProduct(index, image);
+              open={openProduct}
+              look={() => {
+                setSize("");
+                setPanel("Shop the look");
               }}
+              help={() => setPanel("Shopping help")}
             />
-            <section className="story" id="about">
-              <div>
-                <small>About StyleHub</small>
-                <h2>
-                  Everyday pieces,
-                  <br />
-                  <em>considered together.</em>
-                </h2>
-                <p>
-                  We put together small collections around relaxed cuts and
-                  earthy colours, so the same pieces work together across
-                  seasons.
-                </p>
-              </div>
-              <div>
-                {help.map(([q, a], i) => (
-                  <details key={q}>
-                    <summary>{q}</summary>
-                    <p>
-                      {a}{" "}
-                      {i === 2 && !standalone && (
-                        <Link className="under" href="/orders">
-                          My orders
-                        </Link>
-                      )}
-                    </p>
-                  </details>
-                ))}
-              </div>
-            </section>
           </>
         )}
-        <footer>
-          <a className="logo" href={shop ? "/" : "#top"}>
-            STYLEHUB
-          </a>
-          <nav>{nav}</nav>
-          <a href={shop ? "/#about" : "#about"}>Shopping help</a>
-          <a href="#top">Back to top ↑</a>
-        </footer>
+        {shop && (
+          <footer>
+            <a className="logo" href={shop ? "/" : "#top"}>
+              STYLEHUB
+            </a>
+            <nav>{nav}</nav>
+            <a href={shop ? "/#about" : "#about"}>Shopping help</a>
+            <a href="#top">Back to top ↑</a>
+          </footer>
+        )}
         <dialog
           ref={dialog}
           aria-label={panel || "Shop"}
@@ -523,7 +421,20 @@ export default function Drop({
               <X />
             </button>
           </div>
-          {panel === "Menu" ? (
+          {panel === "Shopping help" ? (
+            <>
+              {help.map(([q, a]) => (
+                <div key={q}>
+                  <h3>{q}</h3>
+                  <p>{a}</p>
+                </div>
+              ))}
+              <p>Payments are disabled for preview items.</p>
+              <Link className="under" href="/orders">
+                My orders
+              </Link>
+            </>
+          ) : panel === "Menu" ? (
             <nav onClickCapture={() => setPanel("")}>{nav}</nav>
           ) : panel === "Bag" ? (
             <>
@@ -564,10 +475,7 @@ export default function Drop({
                   {swatches(chosen)}
                 </>
               ) : (
-                <>
-                  {row(1)}
-                  {row(4)}
-                </>
+                <>{outfit.map(row)}</>
               )}
               {panel === "Product" && selected.group === "Accessories" ? (
                 <p>One size</p>
@@ -598,7 +506,7 @@ export default function Drop({
                 onClick={() => {
                   setBag([
                     ...bag,
-                    ...(panel === "Product" ? [chosen] : [1, 4]).map(
+                    ...(panel === "Product" ? [chosen] : outfit).map(
                       (index) => ({
                         index,
                         tone: tones[index],
